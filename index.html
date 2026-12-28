@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منصة المُعلّم الذكية - النسخة المحلية الشخصية</title>
+    <title>منصة المُعلّم الذكية</title>
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -12,21 +12,6 @@
             darkMode: 'class',
             theme: {
                 extend: {
-                    colors: {
-                        burgundy: {
-                            50: '#FAF4F6',
-                            100: '#F5E6EA',
-                            200: '#EBCBD3',
-                            300: '#DCA3B1',
-                            400: '#C8758A',
-                            500: '#B54F6B',
-                            600: '#9E3A54',
-                            700: '#832D44',
-                            800: '#6B2538',
-                            900: '#4F1B29',
-                            950: '#1A1114',
-                        }
-                    },
                     fontFamily: {
                         cairo: ['Cairo', 'sans-serif'],
                     }
@@ -55,27 +40,90 @@
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
     <style>
+        /* Dynamic Theme CSS Variables */
+        :root {
+            --primary: #9E3A54;
+            --primary-light: #B54F6B;
+            --primary-soft: #F9EEF1;
+            --primary-border: #E5C1CB;
+            --primary-text: #6B2538;
+        }
+
         * { font-family: 'Cairo', sans-serif; }
-        body { background-color: #FAF4F6; color: #2A161C; transition: background-color 0.25s ease, color 0.25s ease; }
-        html.dark body { background-color: #1A1114; color: #F5E6EA; }
+        body {
+            background-color: var(--primary-soft);
+            color: #2A161C;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        html.dark body {
+            background-color: #1A1114;
+            color: #F5E6EA;
+        }
+
+        /* Theme utility classes bound to CSS variables */
+        .bg-theme { background-color: var(--primary) !important; }
+        .bg-theme-light { background-color: var(--primary-light) !important; }
+        .bg-theme-soft { background-color: var(--primary-soft) !important; }
+        .text-theme { color: var(--primary) !important; }
+        .text-theme-deep { color: var(--primary-text) !important; }
+        .border-theme { border-color: var(--primary) !important; }
+        .border-theme-soft { border-color: var(--primary-border) !important; }
+        .btn-theme {
+            background-color: var(--primary);
+            color: #ffffff;
+            transition: filter 0.15s ease, transform 0.1s ease;
+        }
+        .btn-theme:hover { filter: brightness(0.92); }
+        .btn-theme:active { transform: scale(0.98); }
+
+        html.dark .dark-card {
+            background-color: #24171C !important;
+            border-color: #3D262F !important;
+        }
+        html.dark .bg-theme-soft {
+            background-color: #2A1A20 !important;
+        }
+        html.dark .text-theme-deep {
+            color: #F3DCE2 !important;
+        }
+
+        /* Math & English token isolation inside RTL Arabic */
+        .question-text {
+            unicode-bidi: plaintext;
+            line-height: 1.9;
+            overflow-wrap: anywhere;
+        }
+        .math-token {
+            direction: ltr;
+            unicode-bidi: isolate;
+            display: inline-block;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            background-color: var(--primary-soft);
+            color: var(--primary-text);
+            padding: 0 5px;
+            margin: 0 2px;
+            border-radius: 5px;
+            font-size: 0.92em;
+            font-weight: 700;
+        }
+        html.dark .math-token {
+            background-color: #3A222B;
+            color: #F5E6EA;
+        }
 
         /* Vertical Math Fractions */
         .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.92em; line-height: 1.1; direction: ltr; }
         .frac .top { border-bottom: 1.5px solid currentColor; padding: 0 4px 1px; text-align: center; font-weight: 700; }
         .frac .bottom { padding: 1px 4px 0; text-align: center; font-weight: 700; }
 
-        /* Scrollbar */
+        /* Frames & Scrollbar */
+        .worksheet-frame { border: 3px double var(--primary); position: relative; }
+        .drop-zone-active { border-color: var(--primary) !important; background-color: var(--primary-soft) !important; }
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #DCA3B1; border-radius: 4px; }
-        html.dark ::-webkit-scrollbar-thumb { background: #6B2538; }
+        ::-webkit-scrollbar-thumb { background: var(--primary-border); border-radius: 4px; }
 
-        .drop-zone-active { border-color: #9E3A54 !important; background-color: #F5E6EA !important; }
-        html.dark .drop-zone-active { border-color: #B54F6B !important; background-color: #321C23 !important; }
-
-        .worksheet-frame { border: 3px double #9E3A54; position: relative; }
-
-        /* ================= A4 PRINT STYLING (NO URLS / CLEAN) ================= */
+        /* ================= A4 PRINT STYLING (CLEAN, NO URLS) ================= */
         @media print {
             @page { size: A4 portrait; margin: 10mm; }
             html, body {
@@ -89,15 +137,13 @@
                 content: none !important;
             }
             .print-only { display: block !important; }
-
-            /* Hide inactive print target */
             body:not(.print-mindmap-mode) #mindmap-print-area { display: none !important; }
             body.print-mindmap-mode #worksheet-print-area { display: none !important; }
 
             #worksheet-print-area, #mindmap-print-area {
                 background: #ffffff !important;
                 color: #111827 !important;
-                border: 3px double #9E3A54 !important;
+                border: 3px double var(--primary) !important;
                 border-radius: 8px !important;
                 box-shadow: none !important;
                 padding: 14px 18px !important;
@@ -105,9 +151,15 @@
                 width: 100% !important;
                 max-width: 100% !important;
             }
-            #worksheet-print-area * { color: #111827 !important; border-color: #d6b6bf !important; }
-            .print-burgundy { color: #9E3A54 !important; }
-            .question-card { background: #ffffff !important; break-inside: avoid; page-break-inside: avoid; border: 1px solid #d6b6bf !important; box-shadow: none !important; }
+            #worksheet-print-area * { color: #111827 !important; }
+            .print-primary { color: var(--primary) !important; }
+            .question-card {
+                background: #ffffff !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+                border: 1px solid var(--primary-border) !important;
+                box-shadow: none !important;
+            }
             .cols-2-print { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
         }
         .print-only { display: none; }
@@ -116,75 +168,60 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- Toast Notifications Container -->
+    <!-- Toast Notifications -->
     <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 no-print pointer-events-none"></div>
 
-    <!-- ==================== MODAL: PRINT TIP (NO GITHUB URL) ==================== -->
-    <div id="print-tip-modal" class="fixed inset-0 bg-burgundy-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
-        <div class="bg-white dark:bg-[#26181D] rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-burgundy-200 dark:border-burgundy-800 space-y-4 text-center">
-            <div class="w-12 h-12 mx-auto rounded-full bg-burgundy-100 dark:bg-burgundy-900/60 text-burgundy-700 dark:text-burgundy-200 flex items-center justify-center">
+    <!-- Print Tip Modal -->
+    <div id="print-tip-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white dark-card rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-theme-soft space-y-4 text-center">
+            <div class="w-12 h-12 mx-auto rounded-full bg-theme-soft text-theme flex items-center justify-center">
                 <i class="ph ph-printer text-2xl"></i>
             </div>
-            <h3 class="text-base font-extrabold text-burgundy-900 dark:text-burgundy-100">تلميح لطباعة نظيفة بدون روابط</h3>
-            <p class="text-xs text-slate-600 dark:text-burgundy-200/80 leading-relaxed">
+            <h3 class="text-base font-extrabold">تلميح لطباعة نظيفة بدون روابط</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 في نافذة الطباعة القادمة، افتح <strong>المزيد من الإعدادات (More settings)</strong> وألغِ تفعيل خيار <strong>الرؤوس والتذييلات (Headers and footers)</strong> حتى لا يطبع المتصفح أي رابط في أعلى أو أسفل الصفحة.
             </p>
             <div class="flex gap-2">
-                <button onclick="proceedActualPrint()" class="flex-1 py-2.5 bg-burgundy-600 hover:bg-burgundy-700 text-white rounded-xl font-bold text-sm transition">متابعة للطباعة</button>
-                <button onclick="closePrintTipModal()" class="px-4 py-2.5 bg-slate-100 dark:bg-burgundy-900/50 text-slate-700 dark:text-burgundy-100 rounded-xl font-bold text-sm transition">إلغاء</button>
+                <button onclick="proceedActualPrint()" class="flex-1 py-2.5 btn-theme rounded-xl font-bold text-sm">متابعة للطباعة</button>
+                <button onclick="toggleModal('print-tip-modal', false)" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl font-bold text-sm">إلغاء</button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== MODAL: SHARE QUIZ (URL + QR) ==================== -->
-    <div id="share-modal" class="fixed inset-0 bg-burgundy-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
-        <div class="bg-white dark:bg-[#26181D] rounded-2xl shadow-2xl max-w-md w-full p-6 text-center border border-burgundy-200 dark:border-burgundy-800 space-y-4">
-            <div class="flex justify-between items-center border-b border-burgundy-100 dark:border-burgundy-800/60 pb-3">
-                <h3 class="text-lg font-extrabold text-burgundy-800 dark:text-burgundy-200 flex items-center gap-2">
-                    <i class="ph ph-qr-code text-2xl text-burgundy-600"></i> مشاركة الاختبار للطلاب (بدون خادم)
+    <!-- Share Quiz Modal (URL + QR) -->
+    <div id="share-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white dark-card rounded-2xl shadow-2xl max-w-md w-full p-6 text-center border border-theme-soft space-y-4">
+            <div class="flex justify-between items-center border-b border-theme-soft pb-3">
+                <h3 class="text-lg font-extrabold text-theme flex items-center gap-2">
+                    <i class="ph ph-qr-code text-2xl"></i> مشاركة الاختبار للطلاب
                 </h3>
-                <button onclick="closeShareModal()" class="text-burgundy-400 hover:text-burgundy-700 p-1 rounded-lg"><i class="ph ph-x text-xl"></i></button>
+                <button onclick="toggleModal('share-modal', false)" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg"><i class="ph ph-x text-xl"></i></button>
             </div>
-            <p class="text-xs text-slate-600 dark:text-burgundy-200/80">تم ضغط الأسئلة داخل الرابط مباشرةً. عند فتح الطالب للرابط سيظهر له <strong>وضع الطالب التفاعلي</strong> فوراً.</p>
-            <div id="qrcode-canvas" class="flex justify-center items-center p-4 bg-white rounded-xl border border-burgundy-200 mx-auto w-fit min-h-[190px]"></div>
+            <p class="text-xs text-slate-600 dark:text-slate-300">انسخ الرابط أو امسح رمز QR ليفتح الطالب الاختبار التفاعلي مباشرةً.</p>
+            <div id="qrcode-canvas" class="flex justify-center items-center p-4 bg-white rounded-xl border border-theme-soft mx-auto w-fit min-h-[190px]"></div>
             <div class="space-y-2 text-right">
                 <label class="text-xs font-bold">رابط الاختبار المباشر:</label>
                 <div class="flex gap-2">
-                    <input type="text" id="share-url-input" readonly class="flex-1 rounded-xl border border-burgundy-200 dark:border-burgundy-700 bg-burgundy-50/50 dark:bg-[#1A1114] px-3 py-2 text-xs font-mono outline-none" dir="ltr">
-                    <button onclick="copyShareUrl()" class="px-3.5 py-2 bg-burgundy-600 hover:bg-burgundy-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shrink-0"><i class="ph ph-copy"></i> نسخ</button>
+                    <input type="text" id="share-url-input" readonly class="flex-1 rounded-xl border border-theme-soft bg-theme-soft px-3 py-2 text-xs font-mono outline-none" dir="ltr">
+                    <button onclick="copyShareUrl()" class="px-3.5 py-2 btn-theme rounded-xl text-xs font-bold flex items-center gap-1 shrink-0"><i class="ph ph-copy"></i> نسخ</button>
                 </div>
             </div>
-            <button onclick="closeShareModal()" class="w-full py-2.5 bg-burgundy-100 hover:bg-burgundy-200 dark:bg-burgundy-900/60 text-burgundy-900 dark:text-burgundy-100 rounded-xl font-bold text-sm transition">إغلاق</button>
+            <button onclick="toggleModal('share-modal', false)" class="w-full py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl font-bold text-sm">إغلاق</button>
         </div>
     </div>
 
-    <!-- ==================== MODAL: CONFIRM RESET ==================== -->
-    <div id="reset-modal" class="fixed inset-0 bg-burgundy-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
-        <div class="bg-white dark:bg-[#26181D] rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-burgundy-200 dark:border-burgundy-800 space-y-4 text-center">
-            <div class="w-14 h-14 mx-auto rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-600 flex items-center justify-center"><i class="ph ph-arrow-counter-clockwise text-3xl"></i></div>
-            <h3 class="text-lg font-extrabold">مسح الكل / إعادة ضبط؟</h3>
-            <p class="text-xs text-slate-600 dark:text-burgundy-200/80">سيتم مسح نص الدرس، الصور، التحليل، ورقة العمل الحالية، والخريطة الذهنية للبدء بدرس جديد.</p>
-            <div class="flex gap-2">
-                <button onclick="executeResetAll()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-sm transition">نعم، امسح الكل</button>
-                <button onclick="closeResetModal()" class="flex-1 py-2.5 bg-slate-100 dark:bg-burgundy-900/50 text-slate-700 dark:text-burgundy-100 rounded-xl font-bold text-sm transition">إلغاء</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL: ADD MANUAL QUESTION ==================== -->
-    <div id="add-q-modal" class="fixed inset-0 bg-burgundy-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
-        <div class="bg-white dark:bg-[#26181D] rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-burgundy-200 dark:border-burgundy-800 space-y-4">
-            <div class="flex justify-between items-center border-b border-burgundy-100 dark:border-burgundy-800/60 pb-3">
-                <h3 class="text-lg font-extrabold text-burgundy-800 dark:text-burgundy-200 flex items-center gap-2">
-                    <i class="ph ph-plus-circle text-2xl text-burgundy-600"></i> إضافة سؤال يدوياً
-                </h3>
-                <button onclick="toggleModal('add-q-modal', false)" class="text-burgundy-400 hover:text-burgundy-700 p-1 rounded-lg"><i class="ph ph-x text-xl"></i></button>
+    <!-- Add Manual Question Modal -->
+    <div id="add-q-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white dark-card rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-theme-soft space-y-4">
+            <div class="flex justify-between items-center border-b border-theme-soft pb-3">
+                <h3 class="text-lg font-extrabold text-theme flex items-center gap-2"><i class="ph ph-plus-circle text-2xl"></i> إضافة سؤال جديد</h3>
+                <button onclick="toggleModal('add-q-modal', false)" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg"><i class="ph ph-x text-xl"></i></button>
             </div>
             <div class="space-y-3 text-xs font-bold">
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block mb-1">نوع السؤال:</label>
-                        <select id="mq-type" onchange="toggleManualOptionsUI()" class="w-full rounded-xl border border-burgundy-200 dark:border-burgundy-700 bg-burgundy-50/40 dark:bg-[#1A1114] px-3 py-2 outline-none">
+                        <select id="mq-type" onchange="toggleManualOptionsUI()" class="w-full rounded-xl border border-theme-soft bg-white dark:bg-[#1A1114] px-3 py-2 outline-none">
                             <option value="ضع دائرة">ضع دائرة (اختيار من متعدد)</option>
                             <option value="صح وخطأ">صح وخطأ</option>
                             <option value="أكمل الفراغ">أكمل الفراغ</option>
@@ -193,306 +230,289 @@
                     </div>
                     <div>
                         <label class="block mb-1">الدرجة:</label>
-                        <input type="number" id="mq-marks" min="0.5" step="0.5" value="2" class="w-full rounded-xl border border-burgundy-200 dark:border-burgundy-700 bg-burgundy-50/40 dark:bg-[#1A1114] px-3 py-2 outline-none text-center">
+                        <input type="number" id="mq-marks" min="0.5" step="0.5" value="2" class="w-full rounded-xl border border-theme-soft bg-white dark:bg-[#1A1114] px-3 py-2 outline-none text-center">
                     </div>
                 </div>
                 <div>
                     <label class="block mb-1">نص السؤال:</label>
-                    <textarea id="mq-text" rows="2" placeholder="اكتب صياغة السؤال هنا..." class="w-full rounded-xl border border-burgundy-200 dark:border-burgundy-700 bg-burgundy-50/40 dark:bg-[#1A1114] px-3 py-2 outline-none font-semibold"></textarea>
+                    <textarea id="mq-text" rows="2" placeholder="اكتب صياغة السؤال هنا..." class="w-full rounded-xl border border-theme-soft bg-white dark:bg-[#1A1114] px-3 py-2 outline-none font-semibold"></textarea>
                 </div>
                 <div id="mq-options-box" class="space-y-1.5">
                     <label class="block">الخيارات (كل خيار في سطر):</label>
-                    <textarea id="mq-options" rows="3" placeholder="الخيار الأول&#10;الخيار الثاني&#10;الخيار الثالث&#10;الخيار الرابع" class="w-full rounded-xl border border-burgundy-200 dark:border-burgundy-700 bg-burgundy-50/40 dark:bg-[#1A1114] px-3 py-2 outline-none font-semibold"></textarea>
+                    <textarea id="mq-options" rows="3" placeholder="الخيار الأول&#10;الخيار الثاني&#10;الخيار الثالث&#10;الخيار الرابع" class="w-full rounded-xl border border-theme-soft bg-white dark:bg-[#1A1114] px-3 py-2 outline-none font-semibold"></textarea>
                 </div>
                 <div>
                     <label class="block mb-1">الإجابة النموذجية:</label>
-                    <input type="text" id="mq-answer" placeholder="اكتب الإجابة الصحيحة..." class="w-full rounded-xl border border-burgundy-200 dark:border-burgundy-700 bg-burgundy-50/40 dark:bg-[#1A1114] px-3 py-2 outline-none font-semibold">
+                    <input type="text" id="mq-answer" placeholder="اكتب الإجابة الصحيحة..." class="w-full rounded-xl border border-theme-soft bg-white dark:bg-[#1A1114] px-3 py-2 outline-none font-semibold">
                 </div>
             </div>
             <div class="flex gap-2 pt-2">
-                <button onclick="saveManualQuestion()" class="flex-1 py-2.5 bg-burgundy-600 hover:bg-burgundy-700 text-white rounded-xl font-bold text-sm transition">إضافة إلى الورقة</button>
-                <button onclick="toggleModal('add-q-modal', false)" class="px-4 py-2.5 bg-slate-100 dark:bg-burgundy-900/50 text-slate-700 dark:text-burgundy-100 rounded-xl font-bold text-sm transition">إلغاء</button>
+                <button onclick="saveManualQuestion()" class="flex-1 py-2.5 btn-theme rounded-xl font-bold text-sm">إضافة إلى الاختبار</button>
+                <button onclick="toggleModal('add-q-modal', false)" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl font-bold text-sm">إلغاء</button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== HEADER & NAVIGATION ==================== -->
-    <header class="bg-white/95 dark:bg-[#23161B]/95 backdrop-blur border-b border-burgundy-200 dark:border-burgundy-900 sticky top-0 z-40 shadow-sm no-print">
+    <!-- Header & Dynamic Theme Selector -->
+    <header class="bg-white/95 dark:bg-[#23161B]/95 backdrop-blur border-b border-theme-soft sticky top-0 z-40 shadow-sm no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between py-3 gap-3">
+                <!-- Brand -->
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
-                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-burgundy-500 to-burgundy-700 text-white flex items-center justify-center shadow-md shadow-burgundy-200 dark:shadow-none">
+                        <div class="w-11 h-11 rounded-2xl bg-theme text-white flex items-center justify-center shadow-md">
                             <i class="ph ph-graduation-cap text-2xl"></i>
                         </div>
                         <div>
-                            <div class="flex items-center gap-2">
-                                <h1 class="text-lg sm:text-xl font-black text-burgundy-900 dark:text-burgundy-50 leading-tight">منصة المُعلّم الذكية</h1>
-                                <span class="hidden sm:inline-flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full">محلية • بدون مفتاح</span>
-                            </div>
-                            <p class="text-[11px] sm:text-xs text-burgundy-600 dark:text-burgundy-300 font-semibold">تحليل محلي • اختبارات • خرائط ذهنية • طباعة A4</p>
+                            <h1 class="text-lg sm:text-xl font-black text-theme-deep leading-tight">منصة المُعلّم الذكية</h1>
+                            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-300 font-semibold">تحليل الدروس • صناعة الاختبارات • خرائط ذهنية • طباعة A4</p>
                         </div>
                     </div>
-                    <div class="flex xl:hidden items-center gap-1.5">
-                        <button onclick="openResetModal()" class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800" title="مسح الكل"><i class="ph ph-arrow-counter-clockwise text-lg"></i></button>
-                        <button onclick="toggleDarkMode()" class="p-2 rounded-xl bg-burgundy-50 dark:bg-burgundy-900/60 text-burgundy-700 dark:text-burgundy-200 border border-burgundy-200 dark:border-burgundy-700" title="الوضع الليلي"><i class="ph ph-moon text-lg dark:hidden"></i><i class="ph ph-sun text-lg hidden dark:inline"></i></button>
-                    </div>
+                    <button onclick="toggleDarkMode()" class="xl:hidden p-2 rounded-xl bg-theme-soft text-theme border border-theme-soft" title="الوضع الليلي">
+                        <i class="ph ph-moon text-lg dark:hidden"></i><i class="ph ph-sun text-lg hidden dark:inline"></i>
+                    </button>
                 </div>
 
                 <!-- Navigation Tabs -->
-                <nav class="flex flex-wrap items-center gap-1 bg-burgundy-50 dark:bg-[#1A1114] p-1 rounded-2xl border border-burgundy-100 dark:border-burgundy-900">
-                    <button onclick="switchTab('generator')" id="tab-generator" class="nav-tab flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white dark:bg-burgundy-700 text-burgundy-700 dark:text-white shadow-sm">
-                        <i class="ph ph-file-text text-base"></i><span>استيراد وتحليل</span>
+                <nav class="flex flex-wrap items-center gap-1 bg-theme-soft p-1 rounded-2xl border border-theme-soft">
+                    <button onclick="switchTab('analyze')" id="tab-analyze" class="nav-tab flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white dark:bg-[#3A222B] text-theme shadow-sm">
+                        <i class="ph ph-file-text text-base"></i><span>تحليل الدرس</span>
                     </button>
-                    <button onclick="switchTab('exam')" id="tab-exam" class="nav-tab flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-burgundy-800/70 dark:text-burgundy-200/80 hover:text-burgundy-900">
-                        <i class="ph ph-exam text-base"></i><span>أوراق العمل والاختبارات</span>
+                    <button onclick="switchTab('exam')" id="tab-exam" class="nav-tab flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300">
+                        <i class="ph ph-exam text-base"></i><span>الاختبارات وأوراق العمل</span>
                     </button>
-                    <button onclick="switchTab('mindmap')" id="tab-mindmap" class="nav-tab flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-burgundy-800/70 dark:text-burgundy-200/80 hover:text-burgundy-900">
-                        <i class="ph ph-tree-structure text-base"></i><span>الخرائط الذهنية</span>
+                    <button onclick="switchTab('mindmap')" id="tab-mindmap" class="nav-tab flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300">
+                        <i class="ph ph-tree-structure text-base"></i><span>الخريطة الذهنية</span>
                     </button>
-                    <button onclick="switchTab('student')" id="tab-student" class="nav-tab flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-burgundy-800/70 dark:text-burgundy-200/80 hover:text-burgundy-900">
-                        <i class="ph ph-student text-base"></i><span>وضع الطالب</span>
-                    </button>
-                    <button onclick="switchTab('bank')" id="tab-bank" class="nav-tab flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-burgundy-800/70 dark:text-burgundy-200/80 hover:text-burgundy-900">
+                    <button onclick="switchTab('bank')" id="tab-bank" class="nav-tab flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300">
                         <i class="ph ph-books text-base"></i><span>بنك الأسئلة</span>
-                        <span id="bank-count-badge" class="bg-burgundy-200 dark:bg-burgundy-900 text-burgundy-800 dark:text-burgundy-100 text-[10px] px-1.5 py-0.5 rounded-full font-extrabold">0</span>
+                        <span id="bank-count-badge" class="bg-theme text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold">0</span>
                     </button>
-                    <button onclick="switchTab('settings')" id="tab-settings" class="nav-tab flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-burgundy-800/70 dark:text-burgundy-200/80 hover:text-burgundy-900">
-                        <i class="ph ph-sliders text-base"></i><span>الترويسة</span>
+                    <button onclick="switchTab('student')" id="tab-student" class="nav-tab flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300">
+                        <i class="ph ph-student text-base"></i><span>وضع الطالب</span>
                     </button>
                 </nav>
 
-                <!-- Desktop Controls -->
-                <div class="hidden xl:flex items-center gap-2">
-                    <button onclick="openResetModal()" class="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 transition"><i class="ph ph-arrow-counter-clockwise text-base"></i><span>مسح الكل</span></button>
-                    <button onclick="toggleDarkMode()" class="p-2 rounded-xl bg-burgundy-50 hover:bg-burgundy-100 dark:bg-burgundy-900/50 text-burgundy-700 dark:text-burgundy-200 border border-burgundy-200 dark:border-burgundy-700 transition" title="تبديل الوضع الليلي"><i class="ph ph-moon text-lg dark:hidden"></i><i class="ph ph-sun text-lg hidden dark:inline"></i></button>
+                <!-- Color Theme Switcher + Dark Mode -->
+                <div class="flex items-center flex-wrap gap-2">
+                    <div class="flex items-center gap-1.5 bg-theme-soft px-2.5 py-1.5 rounded-xl border border-theme-soft" title="تغيير لون المنصة">
+                        <button onclick="applyPresetTheme('burgundy')" class="w-5 h-5 rounded-full border-2 border-white shadow-sm hover:scale-110 transition" style="background:#9E3A54" title="خمري فاتح"></button>
+                        <button onclick="applyPresetTheme('blue')" class="w-5 h-5 rounded-full border-2 border-white shadow-sm hover:scale-110 transition" style="background:#1D4ED8" title="أزرق ملكي"></button>
+                        <button onclick="applyPresetTheme('emerald')" class="w-5 h-5 rounded-full border-2 border-white shadow-sm hover:scale-110 transition" style="background:#047857" title="أخضر زمردي"></button>
+                        <button onclick="applyPresetTheme('violet')" class="w-5 h-5 rounded-full border-2 border-white shadow-sm hover:scale-110 transition" style="background:#6D28D9" title="بنفسجي راقي"></button>
+                        <button onclick="applyPresetTheme('amber')" class="w-5 h-5 rounded-full border-2 border-white shadow-sm hover:scale-110 transition" style="background:#B45309" title="عنبر دافئ"></button>
+                        <button onclick="applyPresetTheme('slate')" class="w-5 h-5 rounded-full border-2 border-white shadow-sm hover:scale-110 transition" style="background:#334155" title="رمادي كلاسيكي"></button>
+                        <label class="w-5 h-5 rounded-full border-2 border-white shadow-sm cursor-pointer overflow-hidden flex items-center justify-center bg-gradient-to-tr from-pink-500 via-yellow-400 to-cyan-500" title="لون مخصص">
+                            <input type="color" id="custom-color-picker" class="opacity-0 w-0 h-0" oninput="applyCustomColor(this.value)">
+                        </label>
+                    </div>
+                    <button onclick="toggleDarkMode()" class="hidden xl:flex p-2 rounded-xl bg-theme-soft text-theme border border-theme-soft" title="الوضع الليلي">
+                        <i class="ph ph-moon text-lg dark:hidden"></i><i class="ph ph-sun text-lg hidden dark:inline"></i>
+                    </button>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- Shared Quiz Banner -->
-    <div id="shared-student-banner" class="hidden bg-burgundy-700 text-white py-2.5 px-4 text-center text-xs sm:text-sm font-bold no-print">
-        <i class="ph ph-sparkle ml-1"></i> أنت تشاهد الآن اختباراً تفاعلياً مُشاركاً من معلمك — أجب عن الأسئلة ثم اضغط "تصحيح الاختبار".
+    <!-- Shared Student Mode Banner -->
+    <div id="shared-student-banner" class="hidden bg-theme text-white py-2.5 px-4 text-center text-xs sm:text-sm font-bold no-print">
+        <i class="ph ph-sparkle ml-1"></i> أنت تشاهد الآن اختباراً تفاعلياً مُشاركاً من معلمك — أجب عن الأسئلة ثم اضغط «تصحيح الاختبار».
     </div>
 
-    <!-- ==================== MAIN CONTENT ==================== -->
+    <!-- Main Container -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-        <!-- ==================== TAB 1: IMPORT & LOCAL ANALYZER ==================== -->
-        <section id="view-generator" class="space-y-6">
-            <div class="bg-gradient-to-l from-burgundy-700 via-burgundy-600 to-burgundy-500 rounded-2xl p-5 text-white shadow-lg shadow-burgundy-200/60 dark:shadow-none flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 no-print">
+        <!-- ==================== TAB 1: LESSON ANALYSIS ==================== -->
+        <section id="view-analyze" class="space-y-6">
+            <div class="rounded-2xl p-5 text-white shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 no-print" style="background: linear-gradient(270deg, var(--primary), var(--primary-light));">
                 <div class="space-y-1">
-                    <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2"><i class="ph ph-shield-check text-2xl text-emerald-200"></i> نسخة شخصية  </h2>
-                    <p class="text-xs sm:text-sm text-burgundy-100">ارفع ملف PDF نصي، ملف TXT، أو الصق الدرس لتحليله محلياً، استخراج الأسئلة حرفياً، وتوليد الخرائط الذهنية وأوراق العمل بخصوصية كاملة.</p>
+                    <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2"><i class="ph ph-sparkle text-2xl"></i> حلّل درسك واصنع أوراق عملك واختباراتك في ثوانٍ</h2>
+                    <p class="text-xs sm:text-sm opacity-95">ارفع ملف PDF أو TXT، أو الصق محتوى الدرس لاستخراج المواضيع والأسئلة وتصميم الخرائط الذهنية بسهولة.</p>
                 </div>
-                <button onclick="loadDemoLesson()" class="shrink-0 flex items-center gap-2 bg-white text-burgundy-800 hover:bg-burgundy-50 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow transition cursor-pointer">
-                    <i class="ph ph-lightning text-lg text-amber-500"></i><span>نموذج تجريبي سريع (رياضيات)</span>
+                <button onclick="loadDemoLesson()" class="shrink-0 flex items-center gap-2 bg-white text-slate-800 hover:bg-slate-50 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow transition">
+                    <i class="ph ph-lightning text-lg text-amber-500"></i><span>نموذج تجريبي (رياضيات)</span>
                 </button>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <!-- Inputs Column -->
-                <div class="lg:col-span-5 space-y-5 no-print">
-                    <div class="bg-white dark:bg-[#23161B] rounded-2xl border border-burgundy-200 dark:border-burgundy-900 shadow-sm p-5 space-y-4">
+                <!-- Import Box -->
+                <div class="lg:col-span-5 space-y-4 no-print">
+                    <div class="bg-white dark-card rounded-2xl border border-theme-soft shadow-sm p-5 space-y-4">
                         <div class="flex items-center justify-between">
-                            <h3 class="text-sm sm:text-base font-extrabold text-burgundy-900 dark:text-burgundy-100 flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-full bg-burgundy-100 dark:bg-burgundy-800 text-burgundy-700 dark:text-burgundy-100 text-xs flex items-center justify-center font-black">1</span>
-                                استيراد محتوى الدرس أو الكتاب
+                            <h3 class="text-sm sm:text-base font-extrabold flex items-center gap-2 text-theme-deep">
+                                <span class="w-6 h-6 rounded-full bg-theme text-white text-xs flex items-center justify-center font-black">1</span>
+                                إدخال محتوى الدرس أو الوحدة
                             </h3>
-                            <span id="word-count-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-burgundy-50 dark:bg-burgundy-900/60 text-burgundy-700 dark:text-burgundy-200">0 كلمة</span>
+                            <span id="word-count-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-theme-soft text-theme">0 كلمة</span>
                         </div>
-                        <div class="flex border-b border-burgundy-100 dark:border-burgundy-800 text-xs sm:text-sm font-bold">
-                            <button onclick="switchInputMode('file')" id="input-tab-file" class="pb-2.5 px-3 border-b-2 border-burgundy-600 text-burgundy-700 dark:text-burgundy-300 flex items-center gap-1.5"><i class="ph ph-upload-simple"></i> رفع ملف / صورة</button>
-                            <button onclick="switchInputMode('paste')" id="input-tab-paste" class="pb-2.5 px-3 border-b-2 border-transparent text-slate-500 dark:text-burgundy-300/60 flex items-center gap-1.5"><i class="ph ph-clipboard-text"></i> لصق النص</button>
-                        </div>
-                        <div id="input-mode-file" class="space-y-3">
-                            <div id="drop-zone" class="border-2 border-dashed border-burgundy-300 dark:border-burgundy-700 rounded-2xl p-6 text-center hover:border-burgundy-500 hover:bg-burgundy-50/70 dark:hover:bg-burgundy-900/30 transition cursor-pointer relative">
-                                <input type="file" id="file-input" accept=".pdf,.txt,image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="handleFileSelect(event)">
-                                <div class="space-y-2 pointer-events-none">
-                                    <div class="w-12 h-12 mx-auto rounded-2xl bg-burgundy-100 dark:bg-burgundy-900/70 text-burgundy-600 dark:text-burgundy-300 flex items-center justify-center"><i class="ph ph-file-arrow-up text-3xl"></i></div>
-                                    <p class="text-sm font-bold">اسحب وأفلت الملف هنا أو اضغط للاختيار</p>
-                                    <p class="text-xs text-slate-500 dark:text-burgundy-300/80">يدعم: PDF (نصي) • TXT • صور مرجعية</p>
-                                </div>
-                            </div>
-                            <div id="pdf-range-box" class="hidden bg-burgundy-50 dark:bg-burgundy-900/30 border border-burgundy-200 dark:border-burgundy-800 rounded-xl p-3 space-y-2.5">
-                                <div class="flex items-center justify-between text-xs font-bold">
-                                    <span id="pdf-file-name" class="truncate max-w-[180px]">ملف PDF</span>
-                                    <span id="pdf-total-pages">إجمالي الصفحات: 0</span>
-                                </div>
-                                <div class="flex flex-wrap items-center gap-2 text-xs">
-                                    <label class="font-semibold">من صفحة:</label>
-                                    <input type="number" id="pdf-start-page" min="1" value="1" oninput="checkPdfWarning()" class="w-16 px-2 py-1 rounded-lg border border-burgundy-300 dark:border-burgundy-700 text-center bg-white dark:bg-[#1A1114]">
-                                    <label class="font-semibold">إلى:</label>
-                                    <input type="number" id="pdf-end-page" min="1" value="1" oninput="checkPdfWarning()" class="w-16 px-2 py-1 rounded-lg border border-burgundy-300 dark:border-burgundy-700 text-center bg-white dark:bg-[#1A1114]">
-                                    <button onclick="extractPDFPages()" class="mr-auto bg-burgundy-600 hover:bg-burgundy-700 text-white px-3 py-1.5 rounded-lg font-bold">استخراج</button>
-                                </div>
-                                <div id="pdf-warning-alert" class="hidden bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 rounded-lg p-2 text-[11px] font-bold flex items-center gap-1.5">
-                                    <i class="ph ph-warning text-base shrink-0 text-amber-600"></i>
-                                    <span>تنبيه: اخترت أكثر من 5 صفحات دفعة واحدة، مما قد يبطئ المعالجة داخل المتصفح.</span>
-                                </div>
-                            </div>
-                            <div id="image-preview-box" class="hidden bg-burgundy-50/70 dark:bg-burgundy-900/30 border border-burgundy-200 dark:border-burgundy-800 rounded-xl p-3 flex items-center gap-3">
-                                <img id="uploaded-image-thumb" src="" alt="معاينة الصورة" class="w-16 h-16 object-cover rounded-lg border border-burgundy-200">
-                                <div class="flex-1 min-w-0">
-                                    <p id="uploaded-image-name" class="text-xs font-bold truncate"></p>
-                                    <p class="text-xs text-emerald-600 font-semibold flex items-center gap-1 mt-0.5"><i class="ph ph-check-circle"></i> مرفقة كمرجع بصري</p>
-                                </div>
-                                <button onclick="clearUploadedImage()" class="text-rose-500 p-1.5 rounded-lg"><i class="ph ph-trash text-lg"></i></button>
+
+                        <div id="drop-zone" class="border-2 border-dashed border-theme-soft rounded-2xl p-6 text-center hover:border-theme transition cursor-pointer relative">
+                            <input type="file" id="file-input" accept=".pdf,.txt" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="handleFileSelect(event)">
+                            <div class="space-y-2 pointer-events-none">
+                                <div class="w-12 h-12 mx-auto rounded-2xl bg-theme-soft text-theme flex items-center justify-center"><i class="ph ph-file-arrow-up text-3xl"></i></div>
+                                <p class="text-sm font-bold">اسحب وأفلت ملف PDF أو TXT هنا</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">أو اضغط للاختيار من جهازك</p>
                             </div>
                         </div>
+
+                        <div id="pdf-range-box" class="hidden bg-theme-soft border border-theme-soft rounded-xl p-3 space-y-2">
+                            <div class="flex items-center justify-between text-xs font-bold">
+                                <span id="pdf-file-name" class="truncate max-w-[180px]">ملف PDF</span>
+                                <span id="pdf-total-pages">الصفحات: 0</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 text-xs">
+                                <label>من:</label>
+                                <input type="number" id="pdf-start-page" min="1" value="1" oninput="checkPdfWarning()" class="w-16 px-2 py-1 rounded-lg border border-theme-soft text-center bg-white dark:bg-[#1A1114]">
+                                <label>إلى:</label>
+                                <input type="number" id="pdf-end-page" min="1" value="1" oninput="checkPdfWarning()" class="w-16 px-2 py-1 rounded-lg border border-theme-soft text-center bg-white dark:bg-[#1A1114]">
+                                <button onclick="extractPDFPages()" class="mr-auto btn-theme px-3 py-1.5 rounded-lg font-bold">استخراج</button>
+                            </div>
+                            <div id="pdf-warning-alert" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-lg p-2 text-[11px] font-bold flex items-center gap-1.5">
+                                <i class="ph ph-warning text-base shrink-0 text-amber-600"></i>
+                                <span>تنبيه: اختيار أكثر من 5 صفحات قد يبطئ المعالجة قليلاً.</span>
+                            </div>
+                        </div>
+
                         <div class="space-y-1.5">
-                            <label for="lesson-text" class="text-xs font-bold text-slate-600 dark:text-burgundy-200 flex justify-between items-center">
-                                <span>معاينة / تعديل نص الدرس:</span>
-                                <button onclick="clearLessonContent()" class="text-rose-500 hover:underline font-semibold">مسح النص</button>
+                            <label class="text-xs font-bold flex justify-between items-center">
+                                <span>معاينة / لصق نص الدرس:</span>
+                                <button onclick="clearLessonText()" class="text-rose-600 hover:underline font-semibold">مسح</button>
                             </label>
-                            <textarea id="lesson-text" rows="7" oninput="updateWordCount()" placeholder="الصق نص الدرس أو أسئلة الكتاب هنا..." class="w-full rounded-xl border border-burgundy-200 dark:border-burgundy-800 focus:border-burgundy-500 p-3 text-sm leading-relaxed outline-none bg-burgundy-50/30 dark:bg-[#1A1114]"></textarea>
+                            <textarea id="lesson-text" rows="7" oninput="updateWordCount()" placeholder="الصق نص الدرس أو أسئلة الكتاب هنا..." class="w-full rounded-xl border border-theme-soft p-3 text-sm leading-relaxed outline-none bg-theme-soft/40 dark:bg-[#1A1114]"></textarea>
                         </div>
+
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <button onclick="analyzeLessonLocally()" class="py-2.5 bg-burgundy-600 hover:bg-burgundy-700 text-white rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow transition">
-                                <i class="ph ph-cpu text-lg"></i><span>تحليل محلي ذكي</span>
+                            <button onclick="analyzeLesson()" class="py-2.5 btn-theme rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow">
+                                <i class="ph ph-magnifying-glass text-lg"></i><span>تحليل الدرس</span>
                             </button>
-                            <button onclick="extractVerbatimQuestions()" class="py-2.5 bg-burgundy-100 hover:bg-burgundy-200 dark:bg-burgundy-900/70 text-burgundy-800 dark:text-burgundy-100 border border-burgundy-200 dark:border-burgundy-700 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
-                                <i class="ph ph-list-magnifying-glass text-lg"></i><span>استخراج الأسئلة حرفياً</span>
+                            <button onclick="extractVerbatimQuestions()" class="py-2.5 bg-theme-soft text-theme border border-theme-soft rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                                <i class="ph ph-list-checks text-lg"></i><span>استخراج الأسئلة حرفياً</span>
                             </button>
                         </div>
-                        <button onclick="generateMindMapLocally()" class="w-full py-2.5 bg-burgundy-50 hover:bg-burgundy-100 dark:bg-burgundy-900/40 text-burgundy-800 dark:text-burgundy-200 border border-burgundy-200 dark:border-burgundy-800 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
-                            <i class="ph ph-tree-structure text-lg"></i><span>توليد خريطة ذهنية تلقائياً من هذا النص</span>
+                        <button onclick="generateMindMapFromLesson()" class="w-full py-2.5 bg-white dark:bg-[#1A1114] text-theme border border-theme-soft rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 hover:bg-theme-soft transition">
+                            <i class="ph ph-tree-structure text-lg"></i><span>توليد خريطة ذهنية من النص</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Output Column -->
+                <!-- Analysis Output -->
                 <div class="lg:col-span-7 space-y-5">
-                    <div id="analysis-container" class="hidden bg-white dark:bg-[#23161B] rounded-2xl border border-burgundy-200 dark:border-burgundy-800 shadow-sm overflow-hidden no-print">
-                        <div class="bg-burgundy-50 dark:bg-burgundy-900/50 px-5 py-3 border-b border-burgundy-100 dark:border-burgundy-800 flex items-center justify-between">
-                            <h3 class="font-extrabold text-sm flex items-center gap-2"><i class="ph ph-graph text-lg text-burgundy-600"></i> نتائج التحليل المحلي الذكي للدرس</h3>
-                            <button onclick="document.getElementById('analysis-container').classList.add('hidden')" class="text-xs font-bold text-burgundy-600">إخفاء</button>
+                    <div id="analysis-container" class="hidden bg-white dark-card rounded-2xl border border-theme-soft shadow-sm overflow-hidden">
+                        <div class="bg-theme-soft px-5 py-3 border-b border-theme-soft flex items-center justify-between">
+                            <h3 class="font-extrabold text-sm text-theme-deep flex items-center gap-2"><i class="ph ph-graph text-lg text-theme"></i> نتائج تحليل الدرس</h3>
+                            <span id="analysis-topics-count" class="text-xs font-bold text-theme"></span>
                         </div>
                         <div id="analysis-content" class="p-5 space-y-4 text-sm"></div>
                     </div>
 
-                    <div id="loading-overlay" class="hidden bg-white dark:bg-[#23161B] rounded-2xl border border-burgundy-200 p-12 text-center space-y-4 no-print">
-                        <div class="w-12 h-12 mx-auto border-4 border-burgundy-200 border-t-burgundy-600 rounded-full animate-spin"></div>
-                        <div>
-                            <h4 id="loading-title" class="text-base font-extrabold">جارٍ المعالجة المحلية...</h4>
-                            <p id="loading-subtitle" class="text-xs text-slate-500 mt-1">يرجى الانتظار بضع ثوانٍ.</p>
-                        </div>
-                    </div>
-
-                    <!-- Quick Instructions Card -->
-                    <div class="bg-white dark:bg-[#23161B] rounded-2xl border border-burgundy-200 dark:border-burgundy-900 p-6 shadow-sm space-y-4">
-                        <h3 class="text-base font-extrabold text-burgundy-900 dark:text-burgundy-100 flex items-center gap-2">
-                            <i class="ph ph-compass text-xl text-burgundy-600"></i> خطوات العمل السريعة بدون مفتاح API
-                        </h3>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed">
-                            <div class="p-3.5 rounded-xl bg-burgundy-50/70 dark:bg-[#1A1114] border border-burgundy-100 dark:border-burgundy-800 space-y-1">
-                                <p class="font-extrabold text-burgundy-800 dark:text-burgundy-200">1. استيراد وتحليل محلي</p>
-                                <p class="text-slate-600 dark:text-burgundy-200/80">ارفع ملف PDF نصي أو الصق النص واضغط <strong>«تحليل محلي ذكي»</strong> لاستخراج الأفكار، المصطلحات، والأهداف.</p>
-                            </div>
-                            <div class="p-3.5 rounded-xl bg-burgundy-50/70 dark:bg-[#1A1114] border border-burgundy-100 dark:border-burgundy-800 space-y-1">
-                                <p class="font-extrabold text-burgundy-800 dark:text-burgundy-200">2. استخراج حرفي وإضافة يدوية</p>
-                                <p class="text-slate-600 dark:text-burgundy-200/80">يقرأ النظام الجمل الاستفهامية والأسئلة المرقمة حرفياً ويحولها مباشرة إلى ورقة عمل قابلة للتعديل.</p>
-                            </div>
-                            <div class="p-3.5 rounded-xl bg-burgundy-50/70 dark:bg-[#1A1114] border border-burgundy-100 dark:border-burgundy-800 space-y-1">
-                                <p class="font-extrabold text-burgundy-800 dark:text-burgundy-200">3. الخرائط الذهنية (SVG)</p>
-                                <p class="text-slate-600 dark:text-burgundy-200/80">يولّد خريطة هرمية من المواضيع تلقائياً مع إمكانية تعديل العقد، طي الفروع، والتصدير كـ SVG / PNG / PDF أفقي.</p>
-                            </div>
-                            <div class="p-3.5 rounded-xl bg-burgundy-50/70 dark:bg-[#1A1114] border border-burgundy-100 dark:border-burgundy-800 space-y-1">
-                                <p class="font-extrabold text-burgundy-800 dark:text-burgundy-200">4. مشاركة الطلاب بدون خادم</p>
-                                <p class="text-slate-600 dark:text-burgundy-200/80">اضغط <strong>«مشاركة للطلاب (رابط / QR)»</strong> من تبويب الاختبارات لإرسال الاختبار التفاعلي للطلاب فوراً.</p>
-                            </div>
-                        </div>
+                    <div id="analysis-placeholder" class="bg-white dark-card rounded-2xl border border-theme-soft p-8 shadow-sm text-center space-y-3">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-theme-soft text-theme flex items-center justify-center"><i class="ph ph-book-open-text text-3xl"></i></div>
+                        <h3 class="text-base font-extrabold text-theme-deep">ابدأ بتحليل درسك</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
+                            ارفع ملف الكتاب أو الصق الدرس ثم اضغط <strong>«تحليل الدرس»</strong> لاستخراج الأفكار الرئيسية، المفاهيم الأساسية، الأهداف التعليمية، وقائمة المواضيع القابلة للتحديد أو الاستثناء.
+                        </p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ==================== TAB 2: WORKSHEET & EXAM BUILDER ==================== -->
+        <!-- ==================== TAB 2: EXAM & WORKSHEET BUILDER ==================== -->
         <section id="view-exam" class="hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <!-- Controls Column -->
-                <div class="lg:col-span-5 space-y-5 no-print">
-                    <div class="bg-white dark:bg-[#23161B] rounded-2xl border border-burgundy-200 dark:border-burgundy-900 shadow-sm p-5 space-y-4">
-                        <h3 class="text-sm sm:text-base font-extrabold flex items-center gap-2">
-                            <i class="ph ph-exam text-xl text-burgundy-600"></i> إعدادات الاختبار / ورقة العمل
+                <!-- Exam Settings Panel -->
+                <div class="lg:col-span-5 space-y-4 no-print">
+                    <div class="bg-white dark-card rounded-2xl border border-theme-soft shadow-sm p-5 space-y-4">
+                        <h3 class="text-sm sm:text-base font-extrabold text-theme-deep flex items-center gap-2">
+                            <i class="ph ph-exam text-xl text-theme"></i> بيانات الاختبار / ورقة العمل
                         </h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                            <div class="sm:col-span-2 space-y-1"><label class="font-bold">اسم الاختبار / الورقة:</label><input type="text" id="exam-name" value="اختبار الشهر الأول" oninput="syncExamHeader()" class="w-full rounded-xl border border-burgundy-200 dark:border-burgundy-800 bg-burgundy-50/40 dark:bg-[#1A1114] px-3 py-2 font-semibold outline-none"></div>
-                            <div class="space-y-1"><label class="font-bold">الصف والشعبة:</label><input type="text" id="exam-grade" value="الخامس ب" oninput="syncExamHeader()" class="w-full rounded-xl border border-burgundy-200 dark:border-burgundy-800 bg-burgundy-50/40 dark:bg-[#1A1114] px-3 py-2 font-semibold outline-none"></div>
-                            <div class="space-y-1"><label class="font-bold">الزمن:</label><input type="text" id="exam-time" value="45 دقيقة" oninput="syncExamHeader()" class="w-full rounded-xl border border-burgundy-200 dark:border-burgundy-800 bg-burgundy-50/40 dark:bg-[#1A1114] px-3 py-2 font-semibold outline-none"></div>
-                            <div class="space-y-1"><label class="font-bold">النموذج:</label><select id="exam-form" onchange="syncExamHeader()" class="w-full rounded-xl border border-burgundy-200 dark:border-burgundy-800 bg-white dark:bg-[#1A1114] px-3 py-2 font-semibold outline-none"><option value="نموذج أ">نموذج (أ)</option><option value="نموذج ب">نموذج (ب)</option></select></div>
-                            <div class="space-y-1"><label class="font-bold">نوع الأسئلة المستخرجة:</label><select id="exam-qtype-filter" class="w-full rounded-xl border border-burgundy-200 dark:border-burgundy-800 bg-white dark:bg-[#1A1114] px-3 py-2 font-semibold outline-none"><option value="مختلط">مختلط (الكل)</option><option value="ضع دائرة">ضع دائرة</option><option value="إنشائي/مقالي">إنشائي / مقالي</option><option value="صح وخطأ">صح وخطأ</option><option value="أكمل الفراغ">أكمل الفراغ</option></select></div>
+                            <div class="sm:col-span-2 space-y-1"><label class="font-bold">اسم المدرسة:</label><input type="text" id="exam-school" value="مدرسة معاذ بن جبل الأساسية للبنين" oninput="syncExamHeader()" class="w-full rounded-xl border border-theme-soft bg-theme-soft/40 dark:bg-[#1A1114] px-3 py-2 font-semibold outline-none"></div>
+                            <div class="space-y-1"><label class="font-bold">اسم المعلم:</label><input type="text" id="exam-teacher" value="أحمد فرخ" oninput="syncExamHeader()" class="w-full rounded-xl border border-theme-soft bg-theme-soft/40 dark:bg-[#1A1114] px-3 py-2 font-semibold outline-none"></div>
+                            <div class="space-y-1"><label class="font-bold">الصف والشعبة:</label><input type="text" id="exam-grade" value="الخامس ب" oninput="syncExamHeader()" class="w-full rounded-xl border border-theme-soft bg-theme-soft/40 dark:bg-[#1A1114] px-3 py-2 font-semibold outline-none"></div>
+                            <div class="sm:col-span-2 space-y-1"><label class="font-bold">عنوان الاختبار:</label><input type="text" id="exam-name" value="اختبار الشهر الأول" oninput="syncExamHeader()" class="w-full rounded-xl border border-theme-soft bg-theme-soft/40 dark:bg-[#1A1114] px-3 py-2 font-semibold outline-none"></div>
+                            <div class="space-y-1"><label class="font-bold">الزمن:</label><input type="text" id="exam-time" value="45 دقيقة" oninput="syncExamHeader()" class="w-full rounded-xl border border-theme-soft bg-theme-soft/40 dark:bg-[#1A1114] px-3 py-2 font-semibold outline-none"></div>
+                            <div class="space-y-1"><label class="font-bold">النموذج:</label><select id="exam-form" onchange="syncExamHeader()" class="w-full rounded-xl border border-theme-soft bg-white dark:bg-[#1A1114] px-3 py-2 font-semibold outline-none"><option value="نموذج أ">نموذج أ</option><option value="نموذج ب">نموذج ب</option></select></div>
+                            <div class="space-y-1"><label class="font-bold">التاريخ:</label><input type="text" id="exam-date" oninput="syncExamHeader()" class="w-full rounded-xl border border-theme-soft bg-theme-soft/40 dark:bg-[#1A1114] px-3 py-2 font-semibold outline-none"></div>
+                            <div class="space-y-1"><label class="font-bold">نوع الأسئلة:</label><select id="exam-qtype-filter" class="w-full rounded-xl border border-theme-soft bg-white dark:bg-[#1A1114] px-3 py-2 font-semibold outline-none"><option value="مختلط">مختلط (الكل)</option><option value="ضع دائرة">ضع دائرة</option><option value="إنشائي/مقالي">إنشائي / مقالي</option><option value="صح وخطأ">صح وخطأ</option><option value="أكمل الفراغ">أكمل الفراغ</option></select></div>
                         </div>
 
-                        <!-- Topics Extraction & Filtering -->
-                        <div class="pt-3 border-t border-burgundy-100 dark:border-burgundy-800 space-y-2.5">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-extrabold">المواضيع / العناوين المستخرجة:</span>
-                                <button onclick="extractTopicsLocally()" class="text-[11px] font-bold text-burgundy-700 dark:text-burgundy-300 bg-burgundy-50 dark:bg-burgundy-900/60 px-2.5 py-1 rounded-lg border border-burgundy-200 dark:border-burgundy-700">تحديث المواضيع</button>
+                        <!-- Scope & Topics -->
+                        <div class="pt-3 border-t border-theme-soft space-y-2">
+                            <div class="flex items-center justify-between text-xs font-extrabold">
+                                <span>نطاق الاختبار (المواضيع المحددة):</span>
+                                <button onclick="extractTopicsList()" class="text-theme hover:underline">تحديث المواضيع</button>
                             </div>
-                            <div id="exam-topics-list" class="space-y-1.5 max-h-40 overflow-y-auto text-xs">
-                                <p class="text-slate-500 text-center py-3">اضغط «تحديث المواضيع» لاستخراج عناوين النص.</p>
+                            <div class="flex gap-3 text-xs font-bold">
+                                <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="exam-scope" value="all" checked class="accent-[var(--primary)]"> كامل الملف</label>
+                                <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="exam-scope" value="selected" class="accent-[var(--primary)]"> المواضيع المحددة فقط</label>
+                            </div>
+                            <div id="exam-topics-list" class="space-y-1.5 max-h-36 overflow-y-auto text-xs">
+                                <p class="text-slate-500 text-center py-2">استخرج المواضيع من الدرس لتحديد أو استثناء ما تريد.</p>
+                            </div>
+                        </div>
+
+                        <!-- Distribute Marks Evenly -->
+                        <div class="pt-3 border-t border-theme-soft space-y-2">
+                            <label class="text-xs font-extrabold block">توزيع الدرجات بالتساوي على الأسئلة:</label>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button onclick="distributeMarksEvenly(10)" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-theme-soft text-theme border border-theme-soft hover:opacity-80">10</button>
+                                <button onclick="distributeMarksEvenly(20)" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-theme-soft text-theme border border-theme-soft hover:opacity-80">20</button>
+                                <button onclick="distributeMarksEvenly(40)" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-theme-soft text-theme border border-theme-soft hover:opacity-80">40</button>
+                                <button onclick="distributeMarksEvenly(50)" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-theme-soft text-theme border border-theme-soft hover:opacity-80">50</button>
+                                <button onclick="distributeMarksEvenly(100)" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-theme-soft text-theme border border-theme-soft hover:opacity-80">100</button>
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
-                            <button onclick="extractVerbatimQuestions()" class="py-2.5 bg-burgundy-600 hover:bg-burgundy-700 text-white rounded-xl font-bold text-xs shadow flex items-center justify-center gap-1.5 transition">
-                                <i class="ph ph-list-magnifying-glass text-base"></i><span>استخراج أسئلة حرفية من النص</span>
-                            </button>
-                            <button onclick="openAddQuestionModal()" class="py-2.5 bg-burgundy-100 hover:bg-burgundy-200 dark:bg-burgundy-900/70 text-burgundy-800 dark:text-burgundy-100 border border-burgundy-200 dark:border-burgundy-700 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition">
-                                <i class="ph ph-plus-circle text-base"></i><span>إضافة سؤال يدوياً</span>
-                            </button>
+                            <button onclick="extractVerbatimQuestions()" class="py-2.5 btn-theme rounded-xl font-bold text-xs shadow flex items-center justify-center gap-1.5"><i class="ph ph-list-magnifying-glass text-base"></i><span>استخراج حرفي من النص</span></button>
+                            <button onclick="openAddQuestionModal()" class="py-2.5 bg-theme-soft text-theme border border-theme-soft rounded-xl font-bold text-xs flex items-center justify-center gap-1.5"><i class="ph ph-plus-circle text-base"></i><span>إضافة سؤال يدوياً</span></button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Printable A4 Preview Column -->
+                <!-- Printable A4 Preview -->
                 <div class="lg:col-span-7 space-y-4">
-                    <div class="bg-white dark:bg-[#23161B] rounded-2xl border border-burgundy-200 dark:border-burgundy-900 shadow-sm p-3 flex flex-wrap items-center justify-between gap-2 no-print">
+                    <div class="bg-white dark-card rounded-2xl border border-theme-soft shadow-sm p-3 flex flex-wrap items-center justify-between gap-2 no-print">
                         <div class="flex flex-wrap items-center gap-1.5">
-                            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold bg-burgundy-100 dark:bg-burgundy-900/70 text-burgundy-900 dark:text-burgundy-100">
-                                <i class="ph ph-exam text-base"></i><span>المجموع:</span><span id="toolbar-total-marks" class="text-sm">0</span><span>علامة</span>
+                            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold bg-theme-soft text-theme-deep">
+                                <i class="ph ph-exam text-base text-theme"></i><span>المجموع:</span><span id="toolbar-total-marks" class="text-sm text-theme">0</span><span>علامة</span>
                             </div>
-                            <button onclick="toggleAnswers()" id="btn-toggle-answers" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"><i class="ph ph-eye text-base"></i><span>الإجابات</span></button>
-                            <button onclick="toggleColumns()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-burgundy-50 dark:bg-burgundy-900/40 text-burgundy-800 dark:text-burgundy-200"><i class="ph ph-columns text-base"></i><span>عمودين</span></button>
-                            <button onclick="saveCurrentToBank()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800"><i class="ph ph-bookmark-simple text-base"></i><span>حفظ</span></button>
+                            <button onclick="toggleAnswers()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="ph ph-eye text-base"></i> الإجابات</button>
+                            <button onclick="toggleColumns()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-theme-soft text-theme"><i class="ph ph-columns text-base"></i> عمودين</button>
+                            <button onclick="saveCurrentQuestionsToBank()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200"><i class="ph ph-bookmark-simple text-base"></i> حفظ للبنك</button>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5">
-                            <button onclick="openShareModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-burgundy-100 dark:bg-burgundy-800 text-burgundy-800 dark:text-burgundy-100"><i class="ph ph-qr-code"></i> مشاركة QR</button>
-                            <button onclick="triggerCleanPrint('worksheet')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-burgundy-600 hover:bg-burgundy-700 text-white shadow-sm"><i class="ph ph-printer text-base"></i> طباعة / PDF</button>
+                            <button onclick="openShareModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-theme-soft text-theme border border-theme-soft"><i class="ph ph-qr-code"></i> مشاركة QR</button>
+                            <button onclick="triggerCleanPrint('worksheet')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold btn-theme shadow-sm"><i class="ph ph-printer text-base"></i> طباعة / PDF</button>
                         </div>
                     </div>
 
-                    <!-- PRINTABLE A4 WORKSHEET -->
-                    <div id="worksheet-print-area" class="worksheet-frame bg-white dark:bg-[#23161B] rounded-2xl shadow-sm p-6 sm:p-8 min-h-[450px]">
-                        <div class="border-b-2 border-burgundy-600 pb-4 mb-5">
+                    <div id="worksheet-print-area" class="worksheet-frame bg-white dark-card rounded-2xl shadow-sm p-6 sm:p-8 min-h-[450px]">
+                        <div class="border-b-2 border-theme pb-4 mb-5">
                             <div class="grid grid-cols-3 items-start gap-2 text-xs sm:text-sm font-bold">
                                 <div class="text-right space-y-1">
-                                    <p id="hdr-school" class="print-burgundy text-burgundy-800 dark:text-burgundy-200 leading-snug">مدرسة معاذ بن جبل الأساسية للبنين</p>
+                                    <p id="hdr-school" class="print-primary text-theme leading-snug">مدرسة معاذ بن جبل الأساسية للبنين</p>
                                     <p class="font-semibold">الصف: <span id="hdr-grade">الخامس ب</span></p>
                                     <p class="font-semibold text-xs">المعلم: <span id="hdr-teacher">أحمد فرخ</span></p>
                                 </div>
                                 <div class="text-center space-y-1.5">
-                                    <h2 id="hdr-title" class="print-burgundy text-base sm:text-xl font-black text-burgundy-800 dark:text-burgundy-100">اختبار الشهر الأول</h2>
-                                    <span id="hdr-form-badge" class="inline-block bg-burgundy-50 dark:bg-burgundy-900/60 border border-burgundy-300 dark:border-burgundy-700 text-burgundy-800 dark:text-burgundy-200 text-[11px] font-bold px-3 py-0.5 rounded-full">نموذج أ</span>
+                                    <h2 id="hdr-title" class="print-primary text-base sm:text-xl font-black text-theme">اختبار الشهر الأول</h2>
+                                    <span id="hdr-form-badge" class="inline-block bg-theme-soft border border-theme-soft text-theme text-[11px] font-bold px-3 py-0.5 rounded-full">نموذج أ</span>
                                 </div>
                                 <div class="text-left space-y-1">
-                                    <p class="print-burgundy text-burgundy-800 dark:text-burgundy-200 font-extrabold">الدرجة الكلية: <span id="hdr-total-marks" class="inline-block border-b-2 border-burgundy-500 px-1.5">0</span></p>
-                                    <p id="hdr-time-row" class="font-semibold text-xs">الزمن: <span id="hdr-time">45 دقيقة</span></p>
+                                    <p class="print-primary text-theme font-extrabold">الدرجة الكلية: <span id="hdr-total-marks" class="inline-block border-b-2 border-theme px-1.5">0</span></p>
+                                    <p class="font-semibold text-xs">الزمن: <span id="hdr-time">45 دقيقة</span></p>
                                     <p class="font-semibold text-xs">التاريخ: <span id="hdr-date"></span></p>
                                 </div>
                             </div>
-                            <div class="mt-4 pt-2.5 border-t border-dashed border-burgundy-300 dark:border-burgundy-800 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm font-bold">
+                            <div class="mt-4 pt-2.5 border-t border-dashed border-theme-soft flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm font-bold">
                                 <span>اسم الطالب: ....................................................</span>
                                 <span>الشعبة: ...........</span>
                                 <span>علامة الطالب: ........ / <span id="student-max-marks">0</span></span>
                             </div>
                         </div>
-
                         <div id="worksheet-questions-list" class="space-y-3.5"></div>
-
-                        <div class="mt-8 pt-3 border-t border-burgundy-200 dark:border-burgundy-900 flex justify-between items-center text-[11px] text-burgundy-500 font-semibold">
+                        <div class="mt-8 pt-3 border-t border-theme-soft flex justify-between items-center text-[11px] text-slate-500 font-semibold">
                             <span>منصة المُعلّم الذكية</span>
                             <span>مع أطيب الأمنيات بالنجاح والتفوّق</span>
                         </div>
@@ -501,202 +521,241 @@
             </div>
         </section>
 
-        <!-- ==================== TAB 3: SMART MIND MAP BUILDER ==================== -->
+        <!-- ==================== TAB 3: SMART MIND MAP ==================== -->
         <section id="view-mindmap" class="hidden space-y-5">
-            <div class="bg-gradient-to-l from-burgundy-800 via-burgundy-600 to-burgundy-500 rounded-2xl p-5 text-white shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 no-print">
-                <div class="space-y-1">
-                    <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2"><i class="ph ph-tree-structure text-2xl text-amber-200"></i> الخرائط الذهنية الذكية (Mind Maps)</h2>
-                    <p class="text-xs sm:text-sm text-burgundy-100">توليد هرمي محلي تلقائي بخطوط منحنية ناعمة (SVG) واتجاه RTL، مع طي/توسيع الفروع والتعديل والطباعة الأفقية PDF.</p>
-                </div>
-                <button onclick="generateMindMapLocally()" class="shrink-0 flex items-center gap-2 bg-white text-burgundy-800 hover:bg-burgundy-50 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow transition">
-                    <i class="ph ph-magic-wand text-lg text-burgundy-600"></i><span>توليد خريطة من نص الدرس</span>
-                </button>
-            </div>
-
-            <div class="bg-white dark:bg-[#23161B] rounded-2xl border border-burgundy-200 dark:border-burgundy-900 p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm no-print">
+            <div class="bg-white dark-card rounded-2xl border border-theme-soft p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm no-print">
                 <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="addMainBranch()" class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-burgundy-50 hover:bg-burgundy-100 dark:bg-burgundy-900/50 text-burgundy-800 dark:text-burgundy-100 border border-burgundy-200 dark:border-burgundy-700"><i class="ph ph-plus-circle text-base"></i> إضافة فرع رئيسي</button>
-                    <button onclick="toggleMindMapMono()" id="btn-mm-mono" class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-burgundy-900/40 text-slate-700 dark:text-burgundy-200"><i class="ph ph-palette text-base"></i><span>وضع طباعة اقتصادي (أحادي)</span></button>
-                    <button onclick="loadDemoMindMap()" class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200"><i class="ph ph-lightning text-base"></i> نموذج تجريبي</button>
+                    <button onclick="generateMindMapFromLesson()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold btn-theme"><i class="ph ph-magic-wand text-base"></i> توليد من الدرس</button>
+                    <button onclick="addMainBranch()" class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-theme-soft text-theme border border-theme-soft"><i class="ph ph-plus-circle text-base"></i> إضافة فرع رئيسي</button>
+                    <button onclick="toggleMindMapMono()" id="btn-mm-mono" class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200"><i class="ph ph-palette text-base"></i><span>طباعة اقتصادية (أحادي)</span></button>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="exportMindMapSVG()" class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-burgundy-100 dark:bg-burgundy-800 text-burgundy-800 dark:text-burgundy-100"><i class="ph ph-file-svg text-base"></i> تصدير SVG</button>
-                    <button onclick="exportMindMapPNG()" class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-burgundy-100 dark:bg-burgundy-800 text-burgundy-800 dark:text-burgundy-100"><i class="ph ph-file-png text-base"></i> تصدير PNG</button>
-                    <button onclick="triggerCleanPrint('mindmap')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-burgundy-600 hover:bg-burgundy-700 text-white shadow-sm"><i class="ph ph-printer text-base"></i> طباعة أفقية PDF</button>
+                    <button onclick="exportMindMapSVG()" class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-theme-soft text-theme border border-theme-soft"><i class="ph ph-file-svg text-base"></i> SVG</button>
+                    <button onclick="exportMindMapPNG()" class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-theme-soft text-theme border border-theme-soft"><i class="ph ph-file-png text-base"></i> PNG</button>
+                    <button onclick="triggerCleanPrint('mindmap')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold btn-theme shadow-sm"><i class="ph ph-printer text-base"></i> طباعة أفقية PDF</button>
                 </div>
             </div>
 
-            <div id="mindmap-print-area" class="worksheet-frame bg-white dark:bg-[#23161B] rounded-2xl shadow-sm p-5 space-y-4">
-                <div class="border-b-2 border-burgundy-600 pb-3 grid grid-cols-3 items-center text-xs font-bold">
+            <div id="mindmap-print-area" class="worksheet-frame bg-white dark-card rounded-2xl shadow-sm p-5 space-y-4">
+                <div class="border-b-2 border-theme pb-3 grid grid-cols-3 items-center text-xs font-bold">
                     <div class="text-right space-y-0.5">
-                        <p id="mm-hdr-school" class="print-burgundy text-burgundy-800 dark:text-burgundy-200">مدرسة معاذ بن جبل الأساسية للبنين</p>
+                        <p id="mm-hdr-school" class="print-primary text-theme">مدرسة معاذ بن جبل الأساسية للبنين</p>
                         <p class="font-semibold">الصف: <span id="mm-hdr-grade">الخامس ب</span></p>
                     </div>
-                    <div class="text-center">
-                        <h2 id="mm-hdr-title" class="print-burgundy text-base sm:text-lg font-black text-burgundy-800 dark:text-burgundy-100">خريطة ذهنية للدرس</h2>
-                    </div>
+                    <div class="text-center"><h2 id="mm-hdr-title" class="print-primary text-base sm:text-lg font-black text-theme">خريطة ذهنية للدرس</h2></div>
                     <div class="text-left space-y-0.5">
                         <p class="font-semibold">المعلم: <span id="mm-hdr-teacher">أحمد فرخ</span></p>
                         <p class="font-semibold">التاريخ: <span id="mm-hdr-date"></span></p>
                     </div>
                 </div>
-                <div class="overflow-x-auto rounded-xl border border-burgundy-100 dark:border-burgundy-900 bg-[#FFFCFD] dark:bg-[#1E1317] p-2 min-h-[420px] flex items-center justify-center">
-                    <svg id="mindmap-svg" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto min-w-[780px]" viewBox="0 0 1100 620"></svg>
+                <div class="overflow-x-auto rounded-xl border border-theme-soft bg-[#FFFCFD] dark:bg-[#1E1317] p-2 min-h-[420px] flex items-center justify-center">
+                    <svg id="mindmap-svg" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto min-w-[780px]" viewBox="0 0 1100 580"></svg>
                 </div>
-                <div id="mindmap-editor" class="no-print border-t border-burgundy-100 dark:border-burgundy-900 pt-4 space-y-3">
-                    <p class="text-xs font-extrabold text-burgundy-800 dark:text-burgundy-200 flex items-center gap-1.5"><i class="ph ph-pencil-simple"></i> تعديل سريع للعقد والفروع (أو طي / توسيع):</p>
+                <div id="mindmap-editor" class="no-print border-t border-theme-soft pt-4 space-y-3">
+                    <p class="text-xs font-extrabold text-theme-deep flex items-center gap-1.5"><i class="ph ph-pencil-simple"></i> تعديل العقد، إضافة/حذف الفروع، وطي أو توسيع:</p>
                     <div id="mindmap-editor-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
                 </div>
             </div>
         </section>
 
-        <!-- ==================== TAB 4: STUDENT MODE ==================== -->
-        <section id="view-student" class="hidden max-w-3xl mx-auto space-y-6">
-            <div class="bg-white dark:bg-[#23161B] rounded-2xl border border-burgundy-200 dark:border-burgundy-900 shadow-sm p-6 text-center space-y-2">
-                <span class="inline-flex items-center gap-1.5 bg-burgundy-100 dark:bg-burgundy-900 text-burgundy-800 dark:text-burgundy-200 text-xs font-bold px-3 py-1 rounded-full"><i class="ph ph-device-mobile"></i> وضع الطالب التفاعلي</span>
-                <h2 id="student-quiz-title" class="text-xl font-black">اختبر فهمك للدرس</h2>
-            </div>
-            <div id="student-quiz-container" class="space-y-4"></div>
-            <div id="student-quiz-actions" class="hidden flex flex-col sm:flex-row items-center justify-between gap-4 bg-white dark:bg-[#23161B] rounded-2xl border border-burgundy-200 p-5 shadow-sm">
-                <div id="student-score-display" class="text-lg font-black hidden"></div>
-                <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
-                    <button onclick="resetStudentQuiz()" class="px-4 py-2.5 rounded-xl bg-burgundy-50 text-burgundy-800 font-bold text-sm">إعادة المحاولة</button>
-                    <button onclick="gradeStudentQuiz()" class="px-6 py-2.5 rounded-xl bg-burgundy-600 hover:bg-burgundy-700 text-white font-bold text-sm shadow">تصحيح الاختبار</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== TAB 5: QUESTION BANK ==================== -->
+        <!-- ==================== TAB 4: QUESTION BANK ==================== -->
         <section id="view-bank" class="hidden space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-[#23161B] rounded-2xl border border-burgundy-200 dark:border-burgundy-900 p-5 shadow-sm">
-                <div><h2 class="text-lg font-extrabold flex items-center gap-2"><i class="ph ph-books text-burgundy-600 text-2xl"></i> بنك أوراق العمل والأسئلة المحلي</h2></div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark-card rounded-2xl border border-theme-soft p-5 shadow-sm">
+                <div class="flex-1">
+                    <h2 class="text-lg font-extrabold text-theme-deep flex items-center gap-2"><i class="ph ph-books text-theme text-2xl"></i> بنك الأسئلة</h2>
+                    <input type="text" id="bank-search" oninput="renderBank()" placeholder="ابحث داخل بنك الأسئلة..." class="mt-2 w-full sm:w-80 rounded-xl border border-theme-soft bg-theme-soft/40 dark:bg-[#1A1114] px-3 py-1.5 text-xs outline-none">
+                </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="exportBankBackup()" class="text-xs font-bold bg-burgundy-50 dark:bg-burgundy-900/50 px-3 py-2 rounded-xl border border-burgundy-200 dark:border-burgundy-700 flex items-center gap-1"><i class="ph ph-download-simple"></i> تصدير JSON</button>
-                    <label class="text-xs font-bold bg-burgundy-50 dark:bg-burgundy-900/50 px-3 py-2 rounded-xl border border-burgundy-200 dark:border-burgundy-700 flex items-center gap-1 cursor-pointer"><i class="ph ph-upload-simple"></i> استيراد JSON<input type="file" accept=".json" onchange="importBankBackup(event)" class="hidden"></label>
-                    <button onclick="clearAllBank()" class="text-xs font-bold text-rose-600 px-3 py-2 rounded-xl border border-rose-200">مسح البنك</button>
+                    <button onclick="exportBankBackup()" class="text-xs font-bold bg-theme-soft text-theme px-3 py-2 rounded-xl border border-theme-soft flex items-center gap-1"><i class="ph ph-download-simple"></i> تصدير JSON</button>
+                    <label class="text-xs font-bold bg-theme-soft text-theme px-3 py-2 rounded-xl border border-theme-soft flex items-center gap-1 cursor-pointer"><i class="ph ph-upload-simple"></i> استيراد JSON<input type="file" accept=".json" onchange="importBankBackup(event)" class="hidden"></label>
+                    <button onclick="clearAllBank()" class="text-xs font-bold text-rose-600 px-3 py-2 rounded-xl border border-rose-200">مسح الكل</button>
                 </div>
             </div>
             <div id="bank-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
-        <!-- ==================== TAB 6: HEADER SETTINGS ==================== -->
-        <section id="view-settings" class="hidden max-w-2xl mx-auto">
-            <div class="bg-white dark:bg-[#23161B] rounded-2xl border border-burgundy-200 dark:border-burgundy-900 shadow-sm p-6 space-y-5">
-                <h2 class="text-lg font-extrabold border-b border-burgundy-100 pb-3 flex items-center gap-2"><i class="ph ph-sliders text-burgundy-600 text-2xl"></i> إعدادات الترويسة الرسمية للطباعة</h2>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="space-y-1.5 sm:col-span-2"><label class="text-xs font-bold">اسم المدرسة / المديرية:</label><input type="text" id="cfg-school" class="w-full rounded-xl border border-burgundy-200 dark:border-burgundy-800 bg-burgundy-50/40 dark:bg-[#1A1114] px-3.5 py-2.5 text-sm font-semibold outline-none"></div>
-                    <div class="space-y-1.5"><label class="text-xs font-bold">اسم المعلم:</label><input type="text" id="cfg-teacher" class="w-full rounded-xl border border-burgundy-200 dark:border-burgundy-800 bg-burgundy-50/40 dark:bg-[#1A1114] px-3.5 py-2.5 text-sm font-semibold outline-none"></div>
-                    <div class="space-y-1.5"><label class="text-xs font-bold">الصف والشعبة:</label><input type="text" id="cfg-grade" class="w-full rounded-xl border border-burgundy-200 dark:border-burgundy-800 bg-burgundy-50/40 dark:bg-[#1A1114] px-3.5 py-2.5 text-sm font-semibold outline-none"></div>
-                    <div class="space-y-1.5"><label class="text-xs font-bold">عنوان ورقة العمل الافتراضي:</label><input type="text" id="cfg-title" class="w-full rounded-xl border border-burgundy-200 dark:border-burgundy-800 bg-burgundy-50/40 dark:bg-[#1A1114] px-3.5 py-2.5 text-sm font-semibold outline-none"></div>
-                    <div class="space-y-1.5"><label class="text-xs font-bold">التاريخ:</label><input type="text" id="cfg-date" class="w-full rounded-xl border border-burgundy-200 dark:border-burgundy-800 bg-burgundy-50/40 dark:bg-[#1A1114] px-3.5 py-2.5 text-sm font-semibold outline-none"></div>
+        <!-- ==================== TAB 5: STUDENT MODE ==================== -->
+        <section id="view-student" class="hidden max-w-3xl mx-auto space-y-6">
+            <div class="bg-white dark-card rounded-2xl border border-theme-soft shadow-sm p-6 text-center space-y-2">
+                <span class="inline-flex items-center gap-1.5 bg-theme-soft text-theme text-xs font-bold px-3 py-1 rounded-full"><i class="ph ph-device-mobile"></i> وضع الطالب التفاعلي</span>
+                <h2 id="student-quiz-title" class="text-xl font-black text-theme-deep">اختبر فهمك للدرس</h2>
+            </div>
+            <div id="student-quiz-container" class="space-y-4"></div>
+            <div id="student-quiz-actions" class="hidden flex flex-col sm:flex-row items-center justify-between gap-4 bg-white dark-card rounded-2xl border border-theme-soft p-5 shadow-sm">
+                <div id="student-score-display" class="text-lg font-black hidden"></div>
+                <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+                    <button onclick="renderStudentQuiz()" class="px-4 py-2.5 rounded-xl bg-theme-soft text-theme font-bold text-sm">إعادة المحاولة</button>
+                    <button onclick="gradeStudentQuiz()" class="px-6 py-2.5 rounded-xl btn-theme font-bold text-sm shadow">تصحيح الاختبار</button>
                 </div>
-                <div class="flex justify-end"><button onclick="saveSettings()" class="px-6 py-2.5 bg-burgundy-600 hover:bg-burgundy-700 text-white rounded-xl font-bold text-sm shadow">حفظ الترويسة</button></div>
             </div>
         </section>
     </main>
 
     <!-- ==================== JAVASCRIPT ==================== -->
     <script>
-        // متغير مخفي فارغ اختياري لمن يرغب بالربط الخارجي لاحقاً (لا يُستخدم ولا يُعرض أبداً في النسخة المحلية)
-        const OPTIONAL_GEMINI_API_KEY = "";
-
-        const DEFAULT_SETTINGS = {
-            school: 'مدرسة معاذ بن جبل الأساسية للبنين / معان',
-            teacher: 'أحمد فضيل مشرف فرخ',
-            grade: 'الخامس ب',
-            title: 'اختبار الشهر الأول',
-            date: new Date().toLocaleDateString('ar-JO')
+        const PRESET_THEMES = {
+            burgundy: { primary: '#9E3A54', light: '#B54F6B', soft: '#F9EEF1', border: '#E5C1CB', text: '#6B2538' },
+            blue:     { primary: '#1D4ED8', light: '#3B82F6', soft: '#EFF6FF', border: '#BFDBFE', text: '#1E3A8A' },
+            emerald:  { primary: '#047857', light: '#10B981', soft: '#ECFDF5', border: '#A7F3D0', text: '#064E3B' },
+            violet:   { primary: '#6D28D9', light: '#8B5CF6', soft: '#F5F3FF', border: '#DDD6FE', text: '#4C1D95' },
+            amber:    { primary: '#B45309', light: '#D97706', soft: '#FFFBEB', border: '#FDE68A', text: '#78350F' },
+            slate:    { primary: '#334155', light: '#475569', soft: '#F1F5F9', border: '#CBD5E1', text: '#0F172A' }
         };
 
-        const BRANCH_PALETTE = ['#9E3A54', '#B54F6B', '#7B2D43', '#C46D85', '#632135', '#A84862'];
-
+        let currentTheme = PRESET_THEMES.burgundy;
         let currentPDF = null;
+        let extractedTopics = [];
+        let showAnswers = false;
+        let twoColumnMode = false;
+        let mindMapMono = false;
+        let pendingPrintMode = 'worksheet';
+
         let currentWorksheet = {
-            id: 'ws_default',
             title: 'اختبار الشهر الأول',
             formVersion: 'نموذج أ',
             grade: 'الخامس ب',
             timeAllowed: '45 دقيقة',
             questions: []
         };
-        let showAnswers = false;
-        let twoColumnMode = false;
-        let mindMapMono = false;
-        let pendingPrintMode = 'worksheet';
 
         let currentMindMap = {
-            title: 'جمع وطرح الكسور غير المتشابهة',
-            central: 'الكسور غير المتشابهة',
+            title: 'العلاقات في المثلثات',
+            central: 'العلاقات في المثلثات',
             branches: [
-                {
-                    label: '1. توحيد المقامات',
-                    color: '#9E3A54',
-                    collapsed: false,
-                    children: [
-                        { label: 'إيجاد المضاعف المشترك الأصغر (م.م.أ)' },
-                        { label: 'تحويل الكسور إلى كسور متكافئة' }
-                    ]
-                },
-                {
-                    label: '2. خطوات الجمع',
-                    color: '#B54F6B',
-                    collapsed: false,
-                    children: [
-                        { label: 'نجمع البسطين فقط' },
-                        { label: 'نبقي المقام المشترك كما هو' }
-                    ]
-                },
-                {
-                    label: '3. مثال تطبيقي',
-                    color: '#7B2D43',
-                    collapsed: false,
-                    children: [
-                        { label: '1/2 + 1/3 = 3/6 + 2/6 = 5/6' }
-                    ]
-                },
-                {
-                    label: '4. خطأ شائع',
-                    color: '#C46D85',
-                    collapsed: false,
-                    children: [
-                        { label: 'لا نجمع المقامين أبداً' }
-                    ]
-                }
+                { label: 'التشابه', color: '#9E3A54', collapsed: false, children: [{ label: 'AA و SSS و SAS' }] },
+                { label: 'التطابق', color: '#B54F6B', collapsed: false, children: [{ label: 'HL و ASA و AAS' }] },
+                { label: 'نظرية فيثاغورس', color: '#7B2D43', collapsed: false, children: [{ label: 'إيجاد أطوال مجهولة' }] }
             ]
         };
 
         window.onload = function () {
-            initTheme();
-            loadSettings();
-            renderWorksheet(currentWorksheet);
+            initThemeAndColors();
+            document.getElementById('exam-date').value = new Date().toLocaleDateString('ar-JO');
+            syncExamHeader();
+            renderWorksheet();
             renderBank();
-            setupDragAndDrop();
-            updateWordCount();
             renderMindMap();
+            setupDragAndDrop();
             checkSharedQuizFromURL();
         };
 
-        // ==================== TOASTS & MODALS ====================
+        // ==================== COLOR THEME SWITCHER ====================
+        function hexToRgb(hex) {
+            const h = hex.replace('#', '');
+            const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+            return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+        }
+        function mixWhite(hex, ratio) {
+            const { r, g, b } = hexToRgb(hex);
+            const mr = Math.round(r + (255 - r) * ratio);
+            const mg = Math.round(g + (255 - g) * ratio);
+            const mb = Math.round(b + (255 - b) * ratio);
+            return `rgb(${mr}, ${mg}, ${mb})`;
+        }
+        function darken(hex, ratio) {
+            const { r, g, b } = hexToRgb(hex);
+            return `rgb(${Math.round(r * ratio)}, ${Math.round(g * ratio)}, ${Math.round(b * ratio)})`;
+        }
+        function applyThemeVars(t) {
+            currentTheme = t;
+            const root = document.documentElement.style;
+            root.setProperty('--primary', t.primary);
+            root.setProperty('--primary-light', t.light);
+            root.setProperty('--primary-soft', t.soft);
+            root.setProperty('--primary-border', t.border);
+            root.setProperty('--primary-text', t.text);
+            document.getElementById('custom-color-picker').value = t.primary;
+            renderMindMap();
+        }
+        function applyPresetTheme(name) {
+            const t = PRESET_THEMES[name] || PRESET_THEMES.burgundy;
+            applyThemeVars(t);
+            localStorage.setItem('smart_teacher_color_theme', JSON.stringify(t));
+            showToast('تم تغيير لون المنصة!', 'success');
+        }
+        function applyCustomColor(hex) {
+            const t = {
+                primary: hex,
+                light: mixWhite(hex, 0.2),
+                soft: mixWhite(hex, 0.92),
+                border: mixWhite(hex, 0.72),
+                text: darken(hex, 0.65)
+            };
+            applyThemeVars(t);
+            localStorage.setItem('smart_teacher_color_theme', JSON.stringify(t));
+        }
+        function initThemeAndColors() {
+            if (localStorage.getItem('smart_teacher_dark') === '1') {
+                document.documentElement.classList.add('dark');
+            }
+            try {
+                const saved = localStorage.getItem('smart_teacher_color_theme');
+                if (saved) applyThemeVars(JSON.parse(saved));
+            } catch (e) {}
+        }
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('smart_teacher_dark', isDark ? '1' : '0');
+            renderMindMap();
+        }
+
+        // ==================== HELPERS ====================
         function showToast(msg, type = 'info') {
             const c = document.getElementById('toast-container');
             const t = document.createElement('div');
-            const colors = { success: 'bg-emerald-700', error: 'bg-rose-700', warning: 'bg-amber-600', info: 'bg-burgundy-700' };
-            t.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+            const colors = { success: 'bg-emerald-700', error: 'bg-rose-700', warning: 'bg-amber-600', info: 'bg-theme' };
+            t.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
             t.innerHTML = `<i class="ph ph-info text-lg"></i><span>${msg}</span>`;
             c.appendChild(t);
-            setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3200);
+            setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 2800);
         }
-        function toggleModal(id, show) { const m = document.getElementById(id); m.classList.toggle('hidden', !show); m.classList.toggle('flex', show); }
+        function toggleModal(id, show) {
+            const m = document.getElementById(id);
+            m.classList.toggle('hidden', !show);
+            m.classList.toggle('flex', show);
+        }
+        function switchTab(tab) {
+            ['analyze', 'exam', 'mindmap', 'bank', 'student'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`tab-${t}`);
+                btn.className = (t === tab)
+                    ? 'nav-tab flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white dark:bg-[#3A222B] text-theme shadow-sm'
+                    : 'nav-tab flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300';
+            });
+            if (tab === 'mindmap') renderMindMap();
+            if (tab === 'bank') renderBank();
+            if (tab === 'student') renderStudentQuiz();
+        }
+        function escapeHtml(str) {
+            return (str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
 
-        // ==================== THEME ====================
-        function initTheme() { document.documentElement.classList.toggle('dark', localStorage.getItem('smart_teacher_theme') === 'dark'); }
-        function toggleDarkMode() { localStorage.setItem('smart_teacher_theme', document.documentElement.classList.toggle('dark') ? 'dark' : 'light'); renderMindMap(); }
+        // Isolate English/Math tokens in LTR spans inside RTL Arabic
+        function formatArabicWithMath(text) {
+            const escaped = escapeHtml(text);
+            return escaped.replace(/([A-Za-z][A-Za-z0-9\+\-\=\/\^\(\)\.\s]{0,18}[A-Za-z0-9]|\d+\s*\/\s*\d+)/g, match => {
+                const trimmed = match.trim();
+                if (!trimmed) return match;
+                return `<span dir="ltr" class="math-token">${trimmed}</span>`;
+            });
+        }
+
+        // Smart Arabic PDF Text Cleaner
+        function cleanPdfArabicText(raw) {
+            return (raw || '')
+                .replace(/[\u064B-\u065F\u0670\u200E\u200F\u202A-\u202E\uFEFF]/g, '') // remove broken diacritics & bidi artifacts
+                .replace(/[✓✔•▪■◆●]/g, ' ')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
+        }
 
         // ==================== CLEAN PRINT ====================
-        function triggerCleanPrint(mode) { pendingPrintMode = mode; toggleModal('print-tip-modal', true); }
-        function closePrintTipModal() { toggleModal('print-tip-modal', false); }
+        function triggerCleanPrint(mode) {
+            pendingPrintMode = mode;
+            toggleModal('print-tip-modal', true);
+        }
         function proceedActualPrint() {
-            closePrintTipModal();
+            toggleModal('print-tip-modal', false);
             const dyn = document.getElementById('dynamic-page-style');
             if (pendingPrintMode === 'mindmap') {
                 document.body.classList.add('print-mindmap-mode');
@@ -705,79 +764,7 @@
                 document.body.classList.remove('print-mindmap-mode');
                 dyn.textContent = '@media print { @page { size: A4 portrait; margin: 10mm; } }';
             }
-            setTimeout(() => { window.print(); }, 150);
-        }
-
-        // ==================== RESET ====================
-        function openResetModal() { toggleModal('reset-modal', true); }
-        function closeResetModal() { toggleModal('reset-modal', false); }
-        function executeResetAll() {
-            clearLessonContent();
-            currentPDF = null;
-            currentWorksheet = { id: 'ws_' + Date.now(), title: document.getElementById('cfg-title').value || 'اختبار الشهر الأول', formVersion: 'نموذج أ', grade: document.getElementById('cfg-grade').value, timeAllowed: '45 دقيقة', questions: [] };
-            document.getElementById('pdf-range-box').classList.add('hidden');
-            document.getElementById('analysis-container').classList.add('hidden');
-            document.getElementById('exam-topics-list').innerHTML = `<p class="text-slate-500 text-center py-3">اضغط «تحديث المواضيع» لاستخراج عناوين النص.</p>`;
-            renderWorksheet(currentWorksheet);
-            closeResetModal();
-            showToast('تم مسح الكل وإعادة الضبط!', 'success');
-        }
-
-        // ==================== TABS ====================
-        function switchTab(tab) {
-            ['generator', 'exam', 'mindmap', 'student', 'bank', 'settings'].forEach(t => {
-                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
-                const btn = document.getElementById(`tab-${t}`);
-                if (!btn) return;
-                btn.className = (t === tab)
-                    ? 'nav-tab flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white dark:bg-burgundy-700 text-burgundy-700 dark:text-white shadow-sm'
-                    : 'nav-tab flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-burgundy-800/70 dark:text-burgundy-200/80 hover:text-burgundy-900';
-            });
-            if (tab === 'student') renderStudentQuiz();
-            if (tab === 'bank') renderBank();
-            if (tab === 'mindmap') renderMindMap();
-        }
-        function switchInputMode(mode) {
-            document.getElementById('input-mode-file').classList.toggle('hidden', mode !== 'file');
-            if (mode === 'paste') document.getElementById('lesson-text').focus();
-        }
-
-        // ==================== SETTINGS ====================
-        function loadSettings() {
-            let cfg = DEFAULT_SETTINGS;
-            try { const s = localStorage.getItem('smart_teacher_settings'); if (s) cfg = { ...DEFAULT_SETTINGS, ...JSON.parse(s) }; } catch (e) {}
-            ['school', 'teacher', 'grade', 'title', 'date'].forEach(k => document.getElementById(`cfg-${k}`).value = cfg[k]);
-            document.getElementById('exam-name').value = cfg.title;
-            document.getElementById('exam-grade').value = cfg.grade;
-            applySettingsToHeader(cfg);
-        }
-        function saveSettings() {
-            const cfg = {};
-            ['school', 'teacher', 'grade', 'title', 'date'].forEach(k => cfg[k] = document.getElementById(`cfg-${k}`).value.trim() || DEFAULT_SETTINGS[k]);
-            localStorage.setItem('smart_teacher_settings', JSON.stringify(cfg));
-            applySettingsToHeader(cfg);
-            showToast('تم حفظ الترويسة!', 'success');
-        }
-        function applySettingsToHeader(cfg) {
-            document.getElementById('hdr-school').textContent = cfg.school;
-            document.getElementById('hdr-teacher').textContent = cfg.teacher;
-            document.getElementById('hdr-grade').textContent = cfg.grade;
-            document.getElementById('hdr-title').textContent = cfg.title;
-            document.getElementById('hdr-date').textContent = cfg.date;
-            document.getElementById('mm-hdr-school').textContent = cfg.school;
-            document.getElementById('mm-hdr-teacher').textContent = cfg.teacher;
-            document.getElementById('mm-hdr-grade').textContent = cfg.grade;
-            document.getElementById('mm-hdr-date').textContent = cfg.date;
-        }
-        function syncExamHeader() {
-            currentWorksheet.title = document.getElementById('exam-name').value.trim() || 'ورقة عمل';
-            currentWorksheet.grade = document.getElementById('exam-grade').value.trim();
-            currentWorksheet.timeAllowed = document.getElementById('exam-time').value.trim();
-            currentWorksheet.formVersion = document.getElementById('exam-form').value;
-            document.getElementById('hdr-title').textContent = currentWorksheet.title;
-            document.getElementById('hdr-grade').textContent = currentWorksheet.grade;
-            document.getElementById('hdr-time').textContent = currentWorksheet.timeAllowed;
-            document.getElementById('hdr-form-badge').textContent = currentWorksheet.formVersion;
+            setTimeout(() => window.print(), 150);
         }
 
         // ==================== FILE IMPORT ====================
@@ -792,29 +779,22 @@
             const name = file.name.toLowerCase();
             if (name.endsWith('.txt')) {
                 document.getElementById('lesson-text').value = await file.text();
-                updateWordCount(); showToast('تم قراءة الملف النصي!', 'success');
+                updateWordCount();
+                showToast('تم قراءة الملف النصي!', 'success');
             } else if (name.endsWith('.pdf')) {
                 try {
-                    setLoading(true, 'جارٍ قراءة ملف PDF...', 'نستعد لاستخراج النصوص محلياً.');
                     currentPDF = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
                     document.getElementById('pdf-file-name').textContent = file.name;
-                    document.getElementById('pdf-total-pages').textContent = `إجمالي الصفحات: ${currentPDF.numPages}`;
+                    document.getElementById('pdf-total-pages').textContent = `الصفحات: ${currentPDF.numPages}`;
                     document.getElementById('pdf-start-page').value = 1;
                     document.getElementById('pdf-end-page').value = Math.min(3, currentPDF.numPages);
                     document.getElementById('pdf-end-page').max = currentPDF.numPages;
                     document.getElementById('pdf-range-box').classList.remove('hidden');
                     checkPdfWarning();
                     await extractPDFPages();
-                } catch (err) { showToast('تعذّر قراءة ملف PDF.', 'error'); } finally { setLoading(false); }
-            } else if (file.type.startsWith('image/')) {
-                const r = new FileReader();
-                r.onload = ev => {
-                    document.getElementById('uploaded-image-thumb').src = ev.target.result;
-                    document.getElementById('uploaded-image-name').textContent = file.name;
-                    document.getElementById('image-preview-box').classList.remove('hidden');
-                    showToast('تم إرفاق الصورة كمرجع!', 'success');
-                };
-                r.readAsDataURL(file);
+                } catch (err) {
+                    showToast('تعذّر قراءة ملف PDF.', 'error');
+                }
             }
         }
         function checkPdfWarning() {
@@ -826,130 +806,159 @@
             if (!currentPDF) return;
             const s = Math.max(1, parseInt(document.getElementById('pdf-start-page').value) || 1);
             const e = Math.min(currentPDF.numPages, parseInt(document.getElementById('pdf-end-page').value) || s);
-            checkPdfWarning(); setLoading(true, 'جارٍ استخراج النص...', `الصفحات ${s} - ${e}`);
-            try {
-                let text = '';
-                for (let i = s; i <= e; i++) {
-                    const p = await currentPDF.getPage(i);
-                    const c = await p.getTextContent();
-                    text += `\n--- صفحة ${i} ---\n` + c.items.map(it => it.str).join(' ') + '\n';
-                }
-                document.getElementById('lesson-text').value = text.trim(); updateWordCount();
-                showToast(`تم استخراج (${e - s + 1}) صفحات!`, 'success');
-            } catch (err) { showToast('خطأ أثناء الاستخراج.', 'error'); } finally { setLoading(false); }
+            checkPdfWarning();
+            let text = '';
+            for (let i = s; i <= e; i++) {
+                const p = await currentPDF.getPage(i);
+                const c = await p.getTextContent();
+                text += `\n` + c.items.map(it => it.str).join(' ') + '\n';
+            }
+            document.getElementById('lesson-text').value = cleanPdfArabicText(text);
+            updateWordCount();
+            showToast(`تم استخراج وتنظيف (${e - s + 1}) صفحات!`, 'success');
         }
-        function clearUploadedImage() { document.getElementById('image-preview-box').classList.add('hidden'); }
-        function clearLessonContent() { document.getElementById('lesson-text').value = ''; clearUploadedImage(); updateWordCount(); }
-        function updateWordCount() { const t = document.getElementById('lesson-text').value.trim(); document.getElementById('word-count-badge').textContent = `${t ? t.split(/\s+/).length : 0} كلمة`; }
-        function setLoading(show, title = '', sub = '') {
-            document.getElementById('loading-overlay').classList.toggle('hidden', !show);
-            if (show) { document.getElementById('loading-title').textContent = title; document.getElementById('loading-subtitle').textContent = sub; }
+        function clearLessonText() { document.getElementById('lesson-text').value = ''; updateWordCount(); }
+        function updateWordCount() {
+            const t = document.getElementById('lesson-text').value.trim();
+            document.getElementById('word-count-badge').textContent = `${t ? t.split(/\s+/).length : 0} كلمة`;
         }
 
         function loadDemoLesson() {
-            document.getElementById('lesson-text').value = `عنوان الدرس: جمع وطرح الكسور غير المتشابهة (الصف الخامس)
-مفهوم الكسور المتكافئة: هي كسور لها نفس القيمة رغم اختلاف البسط والمقام.
-خطوات جمع وطرح الكسور غير المتشابهة:
-1. نجد المضاعف المشترك الأصغر (م.م.أ) للمقامين.
-2. نحول الكسرين إلى كسور متكافئة لها نفس المقام الجديد.
-3. نجمع أو نطرح البسطين ونبقي المقام المشترك كما هو.
-أمثلة محلولة: 1/2 + 1/3 = 3/6 + 2/6 = 5/6.
-أسئلة الدرس:
-1- ما ناتج جمع الكسرين 1/4 + 1/2؟
-2- كيف نوحد المقامات عند طرح كسرين مختلفين؟
-3- هل نجمع المقامين عند جمع الكسور؟`;
+            document.getElementById('lesson-text').value = `الوحدة: العلاقات في المثلثات والنسب المثلثية
+تشابه المثلثات: يتشابه المثلثان باستعمال حالات AA و SSS و SAS.
+تطابق المثلثات: يتطابق المثلثان باستعمال حالات HL و ASA و AAS و SAS و SSS.
+نظرية فيثاغورس: توظف لإيجاد أطوال أضلاع مجهولة في المثلث قائم الزاوية.
+1- أوجد طول الوتر في مثلث قائم الزاوية طولا ضلعي القائمة فيه 6 و 8؟
+2- قارن بين حالتي التشابه AA والتطابق SSS؟
+3- برهن أن المثلثين متشابهان إذا تساوت زاويتان متناظرتان؟
+4- احسب ناتج جمع الكسرين 1/2 + 1/4؟
+5- وضح أهمية المثلثات في تصميم الجسور والمنشآت الهندسية؟`;
             updateWordCount();
-            extractTopicsLocally();
-            showToast('تم تحميل الدرس التجريبي بنجاح!', 'success');
+            analyzeLesson();
+            showToast('تم تحميل النموذج التجريبي!', 'success');
         }
 
-        // ==================== LOCAL SMART ANALYSIS (NO API) ====================
-        function analyzeLessonLocally() {
-            const text = document.getElementById('lesson-text').value.trim();
-            if (!text) return showToast('أدخل نص الدرس أو ارفع ملفاً أولاً.', 'warning');
-
-            const lines = text.split(/\n+/).map(l => l.trim()).filter(l => l.length > 3);
-            const titleLine = lines[0]?.replace(/^(عنوان الدرس|الدرس|الوحدة)\s*[:\-]\s*/, '') || 'ملخص الدرس';
-
-            // Extract definitions/concepts (lines containing ':' and short labels)
+        // ==================== TAB 1: ANALYZE LESSON & TOPICS ====================
+        function analyzeLesson() {
+            const raw = document.getElementById('lesson-text').value.trim();
+            if (!raw) return showToast('أدخل نص الدرس أولاً.', 'warning');
+            const lines = raw.split(/\n+/).map(cleanPdfArabicText).filter(l => l.length > 3);
+            const title = lines[0]?.slice(0, 60) || 'تحليل الدرس';
             const concepts = lines.filter(l => l.includes(':') && l.split(':')[0].length < 40).slice(0, 6);
-            // Extract key ideas (numbered or bullet points or meaningful sentences)
-            const mainIdeas = lines.filter(l => !l.endsWith('؟') && l.length > 18 && l.length < 140).slice(0, 6);
-            // Suggested behavioral objectives
+            const ideas = lines.filter(l => !l.endsWith('؟') && l.length > 15 && l.length < 150).slice(0, 6);
             const objectives = [
-                `أن يتعرف الطالب على المفهوم الرئيسي في درس «${titleLine}».`,
-                concepts.length ? `أن يوضّح الطالب المصطلحات الأساسية الواردة في الدرس.` : `أن يلخص الطالب الأفكار الرئيسية بأسلوبه الخاص.`,
-                `أن يطبق الطالب الخطوات أو الأمثلة الواردة في حل تمارين مشابهة.`
+                `أن يتعرف الطالب على المفاهيم الأساسية في درس «${title.split(':')[0]}».`,
+                `أن يميّز الطالب بين العلاقات والقوانين الواردة في الدرس.`,
+                `أن يوظف الطالب المهارات المكتسبة في حل تمارين تطبيقية.`
             ];
 
+            document.getElementById('analysis-placeholder').classList.add('hidden');
+            document.getElementById('analysis-container').classList.remove('hidden');
             document.getElementById('analysis-content').innerHTML = `
-                <h4 class="text-base font-extrabold text-burgundy-900 dark:text-white border-b border-burgundy-100 pb-2">${titleLine}</h4>
+                <h4 class="text-base font-extrabold text-theme border-b border-theme-soft pb-2">${formatArabicWithMath(title)}</h4>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                    <div class="bg-burgundy-50/60 dark:bg-[#1A1114] p-3 rounded-xl">
-                        <strong>الأفكار الرئيسية:</strong>
-                        <ul class="list-disc list-inside mt-1 space-y-1">${mainIdeas.map(i => `<li>${i}</li>`).join('')}</ul>
+                    <div class="bg-theme-soft p-3.5 rounded-xl">
+                        <strong class="text-theme-deep">الأفكار الرئيسية:</strong>
+                        <ul class="list-disc list-inside mt-1.5 space-y-1">${ideas.map(i => `<li>${formatArabicWithMath(i)}</li>`).join('')}</ul>
                     </div>
-                    <div class="bg-burgundy-50/60 dark:bg-[#1A1114] p-3 rounded-xl">
-                        <strong>الأهداف المقترحة:</strong>
-                        <ul class="list-disc list-inside mt-1 space-y-1">${objectives.map(i => `<li>${i}</li>`).join('')}</ul>
+                    <div class="bg-theme-soft p-3.5 rounded-xl">
+                        <strong class="text-theme-deep">الأهداف التعليمية:</strong>
+                        <ul class="list-disc list-inside mt-1.5 space-y-1">${objectives.map(o => `<li>${escapeHtml(o)}</li>`).join('')}</ul>
                     </div>
                 </div>
-                ${concepts.length ? `<div class="space-y-1.5"><strong class="text-xs">المفاهيم والتعريفات المستخرجة:</strong><div class="flex flex-wrap gap-1.5">${concepts.map(c => `<span class="bg-burgundy-100 dark:bg-burgundy-900 text-burgundy-800 dark:text-burgundy-100 text-[11px] font-bold px-2.5 py-1 rounded-full">${c.split(':')[0]}</span>`).join('')}</div></div>` : ''}`;
-            document.getElementById('analysis-container').classList.remove('hidden');
-            showToast('تم التحليل المحلي الذكي بنجاح!', 'success');
+                ${concepts.length ? `<div class="space-y-1.5"><strong class="text-xs text-theme-deep">المصطلحات والمفاهيم:</strong><div class="flex flex-wrap gap-1.5">${concepts.map(c => `<span class="bg-theme-soft border border-theme-soft text-theme text-[11px] font-bold px-2.5 py-1 rounded-full">${escapeHtml(c.split(':')[0])}</span>`).join('')}</div></div>` : ''}`;
+
+            extractTopicsList();
+            showToast('تم تحليل الدرس واستخراج المواضيع!', 'success');
         }
 
-        // ==================== LOCAL TOPIC EXTRACTION ====================
-        function extractTopicsLocally() {
-            const text = document.getElementById('lesson-text').value.trim();
-            if (!text) return showToast('أدخل نص الدرس أولاً.', 'warning');
-            const lines = text.split(/\n+/).map(l => l.trim()).filter(l => l.length > 3);
-            const candidates = lines.filter(l => (l.includes(':') && l.split(':')[0].length < 45) || l.length < 50).map(l => l.replace(/[:\-]$/, '').trim());
-            const unique = [...new Set(candidates)].slice(0, 10);
+        function extractTopicsList() {
+            const raw = document.getElementById('lesson-text').value.trim();
+            if (!raw) return;
+            const lines = raw.split(/\n+/).map(cleanPdfArabicText).filter(l => l.length > 3);
+            const candidates = lines
+                .filter(l => (l.includes(':') && l.split(':')[0].length < 45) || (l.length < 45 && !l.includes('؟')))
+                .map(l => l.split(':')[0].trim());
+            extractedTopics = [...new Set(candidates)].slice(0, 10);
+            document.getElementById('analysis-topics-count').textContent = `${extractedTopics.length} موضوعات`;
             const list = document.getElementById('exam-topics-list');
-            if (!unique.length) { list.innerHTML = `<p class="text-slate-500 text-center py-2">لم يُعثر على عناوين واضحة.</p>`; return; }
-            list.innerHTML = unique.map(t => `<label class="flex items-center gap-2 p-2 rounded-xl border border-burgundy-100 dark:border-burgundy-800 bg-burgundy-50/40 dark:bg-[#1A1114] cursor-pointer"><input type="checkbox" class="exam-topic-cb accent-burgundy-600" value="${t.replace(/"/g, '&quot;')}" checked><span class="font-bold truncate">${t}</span></label>`).join('');
-            showToast(`تم استخراج ${unique.length} موضوعاً/عنواناً!`, 'success');
+            list.innerHTML = extractedTopics.length
+                ? extractedTopics.map(t => `<label class="flex items-center gap-2 p-2 rounded-xl border border-theme-soft bg-theme-soft/50 cursor-pointer"><input type="checkbox" class="exam-topic-cb accent-[var(--primary)]" value="${escapeHtml(t)}" checked><span class="font-bold truncate">${escapeHtml(t)}</span></label>`).join('')
+                : `<p class="text-slate-500 text-center py-2">لا توجد عناوين فرعية واضحة.</p>`;
         }
 
-        // ==================== VERBATIM LOCAL QUESTION EXTRACTION ====================
+        // ==================== SMART QUESTION EXTRACTOR (FIXED) ====================
         function extractVerbatimQuestions() {
-            const text = document.getElementById('lesson-text').value.trim();
-            if (!text) return showToast('أدخل نص الدرس أولاً.', 'warning');
-            const lines = text.split(/\n+/).map(l => l.trim()).filter(Boolean);
-            const selectedType = document.getElementById('exam-qtype-filter').value;
+            const raw = document.getElementById('lesson-text').value.trim();
+            if (!raw) return showToast('أدخل نص الدرس أولاً.', 'warning');
 
-            // Match lines with Arabic/English question marks or numbered questions
-            const qLines = lines.filter(l =>
-                l.includes('؟') || l.includes('?') || /^(\d+[\-\.\)]|\(?\d+\)?)\s+/.test(l)
-            );
+            const scope = document.querySelector('input[name="exam-scope"]:checked')?.value || 'all';
+            const selectedTopics = Array.from(document.querySelectorAll('.exam-topic-cb:checked')).map(cb => cb.value);
+            const qTypeChoice = document.getElementById('exam-qtype-filter').value;
 
-            if (!qLines.length) {
-                showToast('لم يُعثر على أسئلة مرقمة أو استفهامية. يمكنك الإضافة يدوياً.', 'warning');
+            // Split cleanly by newlines or numbered markers, never grab giant intros
+            const chunks = raw.split(/\n+|(?=(?:\d+[\-\.\)]\s))/).map(cleanPdfArabicText).filter(Boolean);
+            const imperativeRegex = /^(أوجد|احسب|برهن|اختر|صل|ما قيمة|وضح|قارن|حدد|علل|فسر|اذكر|أكمل|ضع دائرة)/;
+
+            const realQuestions = chunks.filter(line => {
+                if (line.length < 10 || line.length > 320) return false;
+                const isQuestion = line.includes('؟') || line.includes('?') || /^(\d+[\-\.\)]|\(?\d+\)?)\s+/.test(line) || imperativeRegex.test(line);
+                if (!isQuestion) return false;
+                if (scope === 'selected' && selectedTopics.length > 0) {
+                    return selectedTopics.some(t => line.includes(t));
+                }
+                return true;
+            });
+
+            if (!realQuestions.length) {
+                showToast('لم يُعثر على أسئلة قصيرة واضحة. يمكنك الإضافة يدوياً.', 'warning');
                 switchTab('exam');
                 return;
             }
 
-            const newQs = qLines.map(line => {
-                const cleanText = line.replace(/^(\d+[\-\.\)]|\(?\d+\)?)\s+/, '').trim();
-                const isTF = selectedType === 'صح وخطأ' || cleanText.startsWith('هل ');
+            const added = realQuestions.map(q => {
+                const cleanQ = q.replace(/^(\d+[\-\.\)]|\(?\d+\)?)\s+/, '').trim();
+                const isTF = qTypeChoice === 'صح وخطأ' || cleanQ.startsWith('هل ');
                 return {
-                    type: isTF ? 'صح وخطأ' : (selectedType === 'مختلط' ? 'إنشائي/مقالي' : selectedType),
-                    text: cleanText,
+                    type: isTF ? 'صح وخطأ' : (qTypeChoice === 'مختلط' ? 'إنشائي/مقالي' : qTypeChoice),
+                    text: cleanQ,
                     options: isTF ? ['صح', 'خطأ'] : [],
                     correctAnswer: isTF ? 'صح' : 'يُراجع حسب النص',
                     marks: 2
                 };
             });
 
-            currentWorksheet.questions = [...currentWorksheet.questions, ...newQs];
-            syncExamHeader();
-            renderWorksheet(currentWorksheet);
+            currentWorksheet.questions.push(...added);
+            renderWorksheet();
             switchTab('exam');
-            showToast(`تم استخراج ${newQs.length} سؤالاً حرفياً من النص!`, 'success');
+            showToast(`تم استخراج ${added.length} سؤالاً بنجاح!`, 'success');
         }
 
-        // ==================== MANUAL QUESTION MODAL ====================
+        // ==================== WORKSHEET & EXAM CONTROLS ====================
+        function syncExamHeader() {
+            document.getElementById('hdr-school').textContent = document.getElementById('exam-school').value;
+            document.getElementById('hdr-teacher').textContent = document.getElementById('exam-teacher').value;
+            document.getElementById('hdr-grade').textContent = document.getElementById('exam-grade').value;
+            document.getElementById('hdr-title').textContent = document.getElementById('exam-name').value;
+            document.getElementById('hdr-time').textContent = document.getElementById('exam-time').value;
+            document.getElementById('hdr-form-badge').textContent = document.getElementById('exam-form').value;
+            document.getElementById('hdr-date').textContent = document.getElementById('exam-date').value;
+            document.getElementById('mm-hdr-school').textContent = document.getElementById('exam-school').value;
+            document.getElementById('mm-hdr-teacher').textContent = document.getElementById('exam-teacher').value;
+            document.getElementById('mm-hdr-grade').textContent = document.getElementById('exam-grade').value;
+            document.getElementById('mm-hdr-date').textContent = document.getElementById('exam-date').value;
+            currentWorksheet.title = document.getElementById('exam-name').value;
+        }
+
+        function distributeMarksEvenly(total) {
+            const count = currentWorksheet.questions.length;
+            if (!count) return showToast('أضف أسئلة أولاً لتوزيع الدرجات.', 'warning');
+            const perQ = Math.round((total / count) * 2) / 2;
+            currentWorksheet.questions.forEach(q => q.marks = perQ);
+            renderWorksheet();
+            showToast(`تم توزيع ${total} علامة بالتساوي (${perQ} لكل سؤال).`, 'success');
+        }
+
         function openAddQuestionModal() {
             document.getElementById('mq-text').value = '';
             document.getElementById('mq-options').value = '';
@@ -958,8 +967,7 @@
             toggleModal('add-q-modal', true);
         }
         function toggleManualOptionsUI() {
-            const t = document.getElementById('mq-type').value;
-            document.getElementById('mq-options-box').classList.toggle('hidden', t !== 'ضع دائرة');
+            document.getElementById('mq-options-box').classList.toggle('hidden', document.getElementById('mq-type').value !== 'ضع دائرة');
         }
         function saveManualQuestion() {
             const type = document.getElementById('mq-type').value;
@@ -971,120 +979,136 @@
             else if (type === 'صح وخطأ') options = ['صح', 'خطأ'];
             const correctAnswer = document.getElementById('mq-answer').value.trim() || (options[0] || '');
             currentWorksheet.questions.push({ type, text, options, correctAnswer, marks });
-            renderWorksheet(currentWorksheet);
+            renderWorksheet();
             toggleModal('add-q-modal', false);
-            showToast('تم إضافة السؤال بنجاح!', 'success');
+            showToast('تم إضافة السؤال!', 'success');
         }
 
-        // ==================== RENDER WORKSHEET ====================
-        function renderWorksheet(ws) {
-            if (!ws) return;
-            document.getElementById('hdr-title').textContent = ws.title || 'ورقة عمل';
-            document.getElementById('hdr-form-badge').textContent = ws.formVersion || 'نموذج أ';
-            if (ws.grade) document.getElementById('hdr-grade').textContent = ws.grade;
-            if (ws.timeAllowed) document.getElementById('hdr-time').textContent = ws.timeAllowed;
+        function splitQuestion(idx) {
+            const q = currentWorksheet.questions[idx];
+            if (!q || !q.text) return;
+            const mid = Math.floor(q.text.length / 2);
+            const splitPos = q.text.indexOf(' ', mid) > 0 ? q.text.indexOf(' ', mid) : mid;
+            const part1 = q.text.slice(0, splitPos).trim();
+            const part2 = q.text.slice(splitPos).trim();
+            if (!part2) return;
+            q.text = part1;
+            currentWorksheet.questions.splice(idx + 1, 0, { ...q, text: part2, imageDataUrl: undefined });
+            renderWorksheet();
+            showToast('تم تقسيم السؤال إلى سؤالين.', 'success');
+        }
 
+        function editQuestionText(idx) {
+            const q = currentWorksheet.questions[idx];
+            if (!q) return;
+            const updated = prompt('تعديل نص السؤال:', q.text);
+            if (updated !== null && updated.trim()) {
+                q.text = updated.trim();
+                renderWorksheet();
+            }
+        }
+
+        function renderWorksheet() {
             const list = document.getElementById('worksheet-questions-list');
-            if (!ws.questions.length) {
+            const qs = currentWorksheet.questions;
+            if (!qs.length) {
                 list.className = '';
-                list.innerHTML = `<div class="text-center py-14 text-burgundy-400 space-y-2 no-print"><i class="ph ph-file-text text-5xl text-burgundy-200 dark:text-burgundy-800"></i><p class="text-sm font-extrabold text-burgundy-800 dark:text-burgundy-200">لا توجد أسئلة بعد</p><p class="text-xs text-slate-500">استخرج الأسئلة حرفياً من النص أو اضغط «إضافة سؤال يدوياً».</p></div>`;
+                list.innerHTML = `<div class="text-center py-14 text-slate-400 space-y-2 no-print"><i class="ph ph-file-text text-5xl opacity-40"></i><p class="text-sm font-bold">لا توجد أسئلة بعد — استخرج حرفياً من النص أو أضف سؤالاً يدوياً.</p></div>`;
                 recalcTotalMarks();
                 return;
             }
             list.className = twoColumnMode ? 'grid grid-cols-1 md:grid-cols-2 gap-3 cols-2-print' : 'space-y-3.5';
-            list.innerHTML = ws.questions.map((q, idx) => `
-                <div class="question-card rounded-xl border border-burgundy-200 dark:border-burgundy-800 p-4 bg-white dark:bg-[#1E1317]">
+            list.innerHTML = qs.map((q, idx) => `
+                <div class="question-card rounded-xl border border-theme-soft p-4 bg-white dark:bg-[#1E1317]">
                     <div class="flex items-start justify-between gap-2 mb-2">
-                        <div class="flex items-start gap-2 flex-1">
-                            <span class="w-6 h-6 shrink-0 rounded-full bg-burgundy-600 text-white text-xs font-extrabold flex items-center justify-center mt-0.5">${idx + 1}</span>
-                            <p class="text-sm font-bold leading-relaxed">${q.text}</p>
+                        <div class="flex items-start gap-2.5 flex-1">
+                            <span class="w-6 h-6 shrink-0 rounded-full bg-theme text-white text-xs font-extrabold flex items-center justify-center mt-0.5">${idx + 1}</span>
+                            <p class="question-text text-sm font-bold">${formatArabicWithMath(q.text)}</p>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <label class="no-print cursor-pointer bg-burgundy-50 dark:bg-burgundy-900/60 border border-burgundy-200 rounded-lg p-1 text-burgundy-700" title="إرفاق صورة للسؤال"><i class="ph ph-image text-sm"></i><input type="file" accept="image/*" class="hidden" onchange="attachQuestionImage(${idx}, event)"></label>
-                            <div class="flex items-center gap-1 bg-burgundy-50 dark:bg-burgundy-900/60 border border-burgundy-200 rounded-lg px-2 py-0.5 text-[11px] font-bold no-print">
+                        <div class="flex items-center gap-1 shrink-0 no-print">
+                            <button onclick="editQuestionText(${idx})" class="p-1 rounded-lg bg-theme-soft text-theme" title="تعديل النص"><i class="ph ph-pencil-simple text-sm"></i></button>
+                            <button onclick="splitQuestion(${idx})" class="p-1 rounded-lg bg-theme-soft text-theme" title="تقسيم السؤال إلى سؤالين"><i class="ph ph-scissors text-sm"></i></button>
+                            <label class="cursor-pointer bg-theme-soft rounded-lg p-1 text-theme" title="إرفاق صورة أو رسمة"><i class="ph ph-image text-sm"></i><input type="file" accept="image/*" class="hidden" onchange="attachQuestionImage(${idx}, event)"></label>
+                            <div class="flex items-center gap-0.5 bg-theme-soft rounded-lg px-1.5 py-0.5 text-[11px] font-bold">
                                 <input type="number" min="0" step="0.5" value="${q.marks ?? 2}" oninput="updateQuestionMark(${idx}, this.value)" class="w-10 text-center bg-transparent outline-none font-extrabold"><span>د</span>
                             </div>
-                            <button onclick="deleteQuestion(${idx})" class="no-print p-1 rounded-lg bg-rose-50 text-rose-600" title="حذف السؤال"><i class="ph ph-trash text-sm"></i></button>
-                            <span class="print-only text-[11px] font-bold border border-burgundy-300 rounded px-1.5 py-0.5">(${q.marks ?? 2})</span>
+                            <button onclick="deleteQuestion(${idx})" class="p-1 rounded-lg bg-rose-50 text-rose-600" title="حذف"><i class="ph ph-trash text-sm"></i></button>
                         </div>
+                        <span class="print-only text-[11px] font-bold border border-theme-soft rounded px-1.5 py-0.5">(${q.marks ?? 2})</span>
                     </div>
-                    ${q.imageDataUrl ? `<div class="my-2 pr-8 relative w-fit"><img src="${q.imageDataUrl}" class="max-h-52 rounded-xl border border-burgundy-200 bg-white p-1"><button onclick="removeQuestionImage(${idx})" class="no-print absolute top-2 left-2 bg-rose-600 text-white rounded-full w-6 h-6 text-xs">×</button></div>` : ''}
-                    ${q.options?.length ? `<div class="grid grid-cols-2 gap-2 mt-2 pr-8 text-xs font-semibold">${q.options.map((o, oi) => `<div class="flex items-center gap-1.5 border border-burgundy-100 rounded-lg px-2.5 py-1.5"><span class="w-4 h-4 rounded-full border border-burgundy-400 inline-flex items-center justify-center text-[10px]">${['أ','ب','ج','د'][oi] || ''}</span><span>${o}</span></div>`).join('')}</div>` : `<div class="mt-3 pr-8 space-y-2"><div class="border-b border-dashed border-burgundy-300 h-5"></div><div class="border-b border-dashed border-burgundy-300 h-5"></div></div>`}
-                    <div class="answer-box ${showAnswers ? '' : 'hidden'} mt-3 pr-8 border-t border-emerald-200 bg-emerald-50/70 rounded-lg p-2 text-xs"><p class="font-bold text-emerald-800">✔ الإجابة النموذجية: ${q.correctAnswer}</p></div>
+                    ${q.imageDataUrl ? `<div class="my-2 pr-8 relative w-fit"><img src="${q.imageDataUrl}" class="max-h-52 rounded-xl border border-theme-soft bg-white p-1"><button onclick="removeQuestionImage(${idx})" class="no-print absolute top-2 left-2 bg-rose-600 text-white rounded-full w-6 h-6 text-xs">×</button></div>` : ''}
+                    ${q.options?.length ? `<div class="grid grid-cols-2 gap-2 mt-2 pr-8 text-xs font-semibold">${q.options.map((o, oi) => `<div class="flex items-center gap-1.5 border border-theme-soft rounded-lg px-2.5 py-1.5"><span class="w-4 h-4 rounded-full border border-theme inline-flex items-center justify-center text-[10px]">${['أ','ب','ج','د'][oi] || ''}</span><span>${formatArabicWithMath(o)}</span></div>`).join('')}</div>` : `<div class="mt-3 pr-8 space-y-2"><div class="border-b border-dashed border-theme-soft h-5"></div><div class="border-b border-dashed border-theme-soft h-5"></div></div>`}
+                    <div class="answer-box ${showAnswers ? '' : 'hidden'} mt-3 pr-8 border-t border-emerald-200 bg-emerald-50/70 rounded-lg p-2 text-xs"><p class="font-bold text-emerald-800">✔ الإجابة النموذجية: ${escapeHtml(q.correctAnswer)}</p></div>
                 </div>`).join('');
             recalcTotalMarks();
         }
-        function deleteQuestion(idx) { currentWorksheet.questions.splice(idx, 1); renderWorksheet(currentWorksheet); }
+        function deleteQuestion(idx) { currentWorksheet.questions.splice(idx, 1); renderWorksheet(); }
         function updateQuestionMark(idx, val) {
-            if (!currentWorksheet?.questions[idx]) return;
             currentWorksheet.questions[idx].marks = Math.max(0, parseFloat(val) || 0);
             recalcTotalMarks();
-            const cards = document.querySelectorAll('.question-card .print-only');
-            if (cards[idx]) cards[idx].textContent = `(${currentWorksheet.questions[idx].marks})`;
         }
-        function recalcTotalMarks() { updateTotalMarksUI((currentWorksheet?.questions || []).reduce((s, q) => s + (parseFloat(q.marks) || 0), 0)); }
-        function updateTotalMarksUI(t) { const f = Number.isInteger(t) ? t : t.toFixed(1); ['toolbar-total-marks', 'hdr-total-marks', 'student-max-marks'].forEach(id => document.getElementById(id).textContent = f); }
+        function recalcTotalMarks() {
+            const total = currentWorksheet.questions.reduce((s, q) => s + (parseFloat(q.marks) || 0), 0);
+            const f = Number.isInteger(total) ? total : total.toFixed(1);
+            ['toolbar-total-marks', 'hdr-total-marks', 'student-max-marks'].forEach(id => document.getElementById(id).textContent = f);
+        }
         function attachQuestionImage(idx, e) {
             const f = e.target.files[0]; if (!f) return;
-            const r = new FileReader(); r.onload = ev => { currentWorksheet.questions[idx].imageDataUrl = ev.target.result; renderWorksheet(currentWorksheet); showToast('تم إرفاق الصورة!', 'success'); }; r.readAsDataURL(f);
+            const r = new FileReader();
+            r.onload = ev => { currentWorksheet.questions[idx].imageDataUrl = ev.target.result; renderWorksheet(); showToast('تم إرفاق الصورة!', 'success'); };
+            r.readAsDataURL(f);
         }
-        function removeQuestionImage(idx) { delete currentWorksheet.questions[idx].imageDataUrl; renderWorksheet(currentWorksheet); }
+        function removeQuestionImage(idx) { delete currentWorksheet.questions[idx].imageDataUrl; renderWorksheet(); }
         function toggleAnswers() { showAnswers = !showAnswers; document.querySelectorAll('.answer-box').forEach(el => el.classList.toggle('hidden', !showAnswers)); }
-        function toggleColumns() { twoColumnMode = !twoColumnMode; renderWorksheet(currentWorksheet); }
+        function toggleColumns() { twoColumnMode = !twoColumnMode; renderWorksheet(); }
 
-        // ==================== LOCAL MIND MAP GENERATOR (NO API) ====================
-        function generateMindMapLocally() {
+        // ==================== SMART SVG MIND MAP ====================
+        function generateMindMapFromLesson() {
             const text = document.getElementById('lesson-text').value.trim();
-            if (!text) return showToast('أدخل نص الدرس أولاً لتوليد الخريطة الذهنية.', 'warning');
-            const lines = text.split(/\n+/).map(l => l.trim()).filter(l => l.length > 3);
-            const title = lines[0].replace(/^(عنوان الدرس|الدرس)\s*[:\-]\s*/, '').slice(0, 36);
-            const contentLines = lines.slice(1).filter(l => l.length > 6 && l.length < 70);
-
+            if (!text) return showToast('أدخل نص الدرس أولاً.', 'warning');
+            const lines = text.split(/\n+/).map(cleanPdfArabicText).filter(l => l.length > 3);
+            const title = lines[0].split(':')[0].slice(0, 32);
             const branches = [];
-            let currentBranch = null;
-            contentLines.forEach(line => {
-                if (line.includes(':') && line.split(':')[0].length < 30 && branches.length < 6) {
+            lines.slice(1).forEach(line => {
+                if (branches.length >= 6 || line.length > 90) return;
+                if (line.includes(':')) {
                     const [lbl, rest] = line.split(':');
-                    currentBranch = { label: lbl.trim(), color: BRANCH_PALETTE[branches.length % BRANCH_PALETTE.length], collapsed: false, children: rest?.trim() ? [{ label: rest.trim().slice(0, 42) }] : [] };
-                    branches.push(currentBranch);
-                } else if (currentBranch && currentBranch.children.length < 3) {
-                    currentBranch.children.push({ label: line.slice(0, 42) });
-                } else if (branches.length < 6) {
-                    currentBranch = { label: line.slice(0, 28), color: BRANCH_PALETTE[branches.length % BRANCH_PALETTE.length], collapsed: false, children: [] };
-                    branches.push(currentBranch);
+                    branches.push({ label: lbl.trim().slice(0, 26), collapsed: false, children: rest?.trim() ? [{ label: rest.trim().slice(0, 42) }] : [] });
+                } else {
+                    branches.push({ label: line.slice(0, 28), collapsed: false, children: [] });
                 }
             });
-
             if (!branches.length) return showToast('النص قصير جداً لتكوين فروع.', 'warning');
-            currentMindMap = { title, central: title.slice(0, 24), branches };
+            currentMindMap = { title, central: title, branches };
             switchTab('mindmap');
             renderMindMap();
-            showToast('تم توليد الخريطة الذهنية محلياً بنجاح!', 'success');
+            showToast('تم توليد الخريطة الذهنية!', 'success');
         }
-        function loadDemoMindMap() { renderMindMap(); showToast('تم عرض نموذج الخريطة الذهنية!', 'success'); }
         function toggleMindMapMono() {
             mindMapMono = !mindMapMono;
             document.getElementById('btn-mm-mono').innerHTML = mindMapMono
-                ? '<i class="ph ph-palette text-base"></i><span>تفعيل الألوان (الخمري)</span>'
-                : '<i class="ph ph-palette text-base"></i><span>وضع طباعة اقتصادي (أحادي)</span>';
+                ? '<i class="ph ph-palette text-base"></i><span>تفعيل لون المنصة</span>'
+                : '<i class="ph ph-palette text-base"></i><span>طباعة اقتصادية (أحادي)</span>';
             renderMindMap();
         }
         function addMainBranch() {
-            currentMindMap.branches.push({ label: `فرع جديد ${currentMindMap.branches.length + 1}`, color: BRANCH_PALETTE[currentMindMap.branches.length % BRANCH_PALETTE.length], collapsed: false, children: [{ label: 'فكرة فرعية' }] });
+            currentMindMap.branches.push({ label: `فرع جديد ${currentMindMap.branches.length + 1}`, collapsed: false, children: [{ label: 'فكرة فرعية' }] });
             renderMindMap();
         }
         function renderMindMap() {
             const svg = document.getElementById('mindmap-svg');
             if (!svg) return;
-            document.getElementById('mm-hdr-title').textContent = currentMindMap.title || 'خريطة ذهنية للدرس';
+            document.getElementById('mm-hdr-title').textContent = currentMindMap.title || 'خريطة ذهنية';
             const W = 1100;
-            const visibleCount = currentMindMap.branches.reduce((acc, b) => acc + Math.max(1, b.collapsed ? 1 : (b.children?.length || 1)), 0);
-            const H = Math.max(520, visibleCount * 72 + 120);
+            const visibleCount = currentMindMap.branches.reduce((a, b) => a + Math.max(1, b.collapsed ? 1 : (b.children?.length || 1)), 0);
+            const H = Math.max(500, visibleCount * 70 + 120);
             svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
             const isDark = document.documentElement.classList.contains('dark');
             const bgColor = isDark ? '#1E1317' : '#FFFCFD';
             const textColor = isDark ? '#F5E6EA' : '#2A161C';
+            const pColor = mindMapMono ? '#374151' : currentTheme.primary;
+            const lColor = mindMapMono ? '#6B7280' : currentTheme.light;
             const cx = W / 2, cy = H / 2;
 
             let out = `<rect x="0" y="0" width="${W}" height="${H}" fill="${bgColor}" rx="16"/>`;
@@ -1094,13 +1118,13 @@
             function drawSide(list, dir) {
                 const step = H / (list.length + 1);
                 list.forEach((b, i) => {
-                    const col = mindMapMono ? '#374151' : (b.color || BRANCH_PALETTE[i % BRANCH_PALETTE.length]);
+                    const col = (i % 2 === 0) ? pColor : lColor;
                     const bx = dir === 'right' ? cx + 220 : cx - 220;
                     const by = step * (i + 1);
                     const cpx = dir === 'right' ? cx + 110 : cx - 110;
-                    out += `<path d="M ${cx + (dir === 'right' ? 95 : -95)} ${cy} C ${cpx} ${cy}, ${cpx} ${by}, ${bx + (dir === 'right' ? -80 : 80)} ${by}" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round"/>`;
+                    out += `<path d="M ${cx + (dir === 'right' ? 95 : -95)} ${cy} C ${cpx} ${cy}, ${cpx} ${by}, ${bx + (dir === 'right' ? -85 : 85)} ${by}" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round"/>`;
                     out += `<rect x="${bx - 85}" y="${by - 20}" width="170" height="40" rx="12" fill="${col}"/>`;
-                    out += `<text x="${bx}" y="${by + 5}" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">${escapeXml(b.label)}</text>`;
+                    out += `<text x="${bx}" y="${by + 5}" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">${escapeHtml(b.label)}</text>`;
                     if (!b.collapsed && b.children?.length) {
                         const cStep = 44;
                         const startY = by - ((b.children.length - 1) * cStep) / 2;
@@ -1109,7 +1133,7 @@
                             const chy = startY + ci * cStep;
                             out += `<path d="M ${bx + (dir === 'right' ? 85 : -85)} ${by} C ${bx + (dir === 'right' ? 120 : -120)} ${by}, ${chx + (dir === 'right' ? -110 : 110)} ${chy}, ${chx + (dir === 'right' ? -88 : 88)} ${chy}" fill="none" stroke="${col}" stroke-width="1.8" opacity="0.8"/>`;
                             out += `<rect x="${chx - 88}" y="${chy - 15}" width="176" height="30" rx="8" fill="${isDark ? '#2A181E' : '#ffffff'}" stroke="${col}" stroke-width="1.5"/>`;
-                            out += `<text x="${chx}" y="${chy + 4}" text-anchor="middle" fill="${textColor}" font-size="11.5" font-weight="700">${escapeXml(ch.label)}</text>`;
+                            out += `<text x="${chx}" y="${chy + 4}" text-anchor="middle" fill="${textColor}" font-size="11.5" font-weight="700">${escapeHtml(ch.label)}</text>`;
                         });
                     }
                 });
@@ -1117,25 +1141,22 @@
             drawSide(branches.slice(half), 'right');
             drawSide(branches.slice(0, half), 'left');
 
-            const centerFill = mindMapMono ? '#111827' : '#9E3A54';
-            out += `<rect x="${cx - 102}" y="${cy - 34}" width="204" height="68" rx="20" fill="${centerFill}" stroke="${mindMapMono ? '#6B7280' : '#EBCBD3'}" stroke-width="3"/>`;
-            out += `<text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900">${escapeXml(currentMindMap.central)}</text>`;
-
+            out += `<rect x="${cx - 102}" y="${cy - 34}" width="204" height="68" rx="20" fill="${pColor}" stroke="${mindMapMono ? '#9CA3AF' : currentTheme.border}" stroke-width="3"/>`;
+            out += `<text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900">${escapeHtml(currentMindMap.central)}</text>`;
             svg.innerHTML = out;
             renderMindMapEditor();
         }
-        function escapeXml(str) { return (str || '').replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c])); }
         function renderMindMapEditor() {
             document.getElementById('mindmap-editor-list').innerHTML = currentMindMap.branches.map((b, bi) => `
-                <div class="rounded-xl border border-burgundy-200 dark:border-burgundy-800 bg-burgundy-50/40 dark:bg-[#1A1114] p-3 space-y-2">
+                <div class="rounded-xl border border-theme-soft bg-theme-soft/50 p-3 space-y-2">
                     <div class="flex items-center gap-1.5">
-                        <input value="${escapeXml(b.label)}" oninput="currentMindMap.branches[${bi}].label=this.value;renderMindMap()" class="flex-1 bg-white dark:bg-[#23161B] rounded-lg px-2 py-1 border border-burgundy-200 dark:border-burgundy-700 font-bold text-xs outline-none">
-                        <button onclick="currentMindMap.branches[${bi}].collapsed=!currentMindMap.branches[${bi}].collapsed;renderMindMap()" class="px-2 py-1 rounded-lg bg-burgundy-100 text-burgundy-800 font-bold">${b.collapsed ? '+' : '-'}</button>
+                        <input value="${escapeHtml(b.label)}" oninput="currentMindMap.branches[${bi}].label=this.value;renderMindMap()" class="flex-1 bg-white dark:bg-[#1A1114] rounded-lg px-2 py-1 border border-theme-soft font-bold text-xs outline-none">
+                        <button onclick="currentMindMap.branches[${bi}].collapsed=!currentMindMap.branches[${bi}].collapsed;renderMindMap()" class="px-2 py-1 rounded-lg bg-white text-theme font-bold border border-theme-soft">${b.collapsed ? '+' : '-'}</button>
                         <button onclick="currentMindMap.branches.splice(${bi},1);renderMindMap()" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600"><i class="ph ph-trash"></i></button>
                     </div>
                     <div class="space-y-1 pr-2">
-                        ${(b.children || []).map((c, ci) => `<div class="flex gap-1"><input value="${escapeXml(c.label)}" oninput="currentMindMap.branches[${bi}].children[${ci}].label=this.value;renderMindMap()" class="flex-1 bg-white dark:bg-[#23161B] rounded px-2 py-0.5 border border-burgundy-100 text-[11px] outline-none"><button onclick="currentMindMap.branches[${bi}].children.splice(${ci},1);renderMindMap()" class="text-rose-500">×</button></div>`).join('')}
-                        <button onclick="currentMindMap.branches[${bi}].children.push({label:'فكرة فرعية'});renderMindMap()" class="text-[11px] font-bold text-burgundy-700 hover:underline">+ إضافة فرع ثانوي</button>
+                        ${(b.children || []).map((c, ci) => `<div class="flex gap-1"><input value="${escapeHtml(c.label)}" oninput="currentMindMap.branches[${bi}].children[${ci}].label=this.value;renderMindMap()" class="flex-1 bg-white dark:bg-[#1A1114] rounded px-2 py-0.5 border border-theme-soft text-[11px] outline-none"><button onclick="currentMindMap.branches[${bi}].children.splice(${ci},1);renderMindMap()" class="text-rose-500">×</button></div>`).join('')}
+                        <button onclick="currentMindMap.branches[${bi}].children.push({label:'فكرة فرعية'});renderMindMap()" class="text-[11px] font-bold text-theme hover:underline">+ إضافة فرع ثانوي</button>
                     </div>
                 </div>`).join('');
         }
@@ -1151,89 +1172,137 @@
             img.onload = () => {
                 ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                 const a = document.createElement('a'); a.download = `${currentMindMap.title || 'mindmap'}.png`; a.href = canvas.toDataURL('image/png'); a.click();
-                showToast('تم تصدير صورة PNG!', 'success');
+                showToast('تم تصدير PNG!', 'success');
             };
             img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
         }
 
-        // ==================== SHARE QUIZ (URL + QR) ====================
+        // ==================== QUESTION BANK ====================
+        function getBank() { try { return JSON.parse(localStorage.getItem('smart_teacher_qbank_v2') || '[]'); } catch (e) { return []; } }
+        function saveCurrentQuestionsToBank() {
+            if (!currentWorksheet.questions.length) return showToast('لا توجد أسئلة لحفظها.', 'warning');
+            const bank = getBank();
+            const added = currentWorksheet.questions.map(q => ({ ...q, savedAt: new Date().toLocaleDateString('ar-JO') }));
+            localStorage.setItem('smart_teacher_qbank_v2', JSON.stringify([...added, ...bank]));
+            renderBank();
+            showToast(`تم حفظ ${added.length} سؤالاً في البنك!`, 'success');
+        }
+        function renderBank() {
+            const q = (document.getElementById('bank-search')?.value || '').trim().toLowerCase();
+            const all = getBank();
+            document.getElementById('bank-count-badge').textContent = all.length;
+            const filtered = all.filter(item => !q || (item.text || '').toLowerCase().includes(q));
+            const list = document.getElementById('bank-list');
+            if (!filtered.length) {
+                list.innerHTML = `<div class="col-span-full bg-white dark-card rounded-2xl border border-theme-soft p-10 text-center font-bold text-slate-500">لا توجد أسئلة مطابقة.</div>`;
+                return;
+            }
+            list.innerHTML = filtered.map((item, i) => `
+                <div class="bg-white dark-card rounded-2xl border border-theme-soft p-4 flex flex-col justify-between gap-3">
+                    <div>
+                        <span class="text-[10px] font-bold bg-theme-soft text-theme px-2 py-0.5 rounded-full">${escapeHtml(item.type || 'سؤال')} • ${item.marks || 2} علامة</span>
+                        <p class="question-text text-xs font-bold mt-2">${formatArabicWithMath(item.text)}</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="addBankItemToExam(${i})" class="flex-1 py-1.5 btn-theme rounded-xl text-xs font-bold">إضافة للاختبار</button>
+                        <button onclick="deleteBankItem(${i})" class="px-2.5 py-1.5 bg-rose-50 text-rose-600 rounded-xl text-xs"><i class="ph ph-trash"></i></button>
+                    </div>
+                </div>`).join('');
+        }
+        function addBankItemToExam(i) {
+            const bank = getBank();
+            if (!bank[i]) return;
+            currentWorksheet.questions.push({ ...bank[i] });
+            renderWorksheet();
+            showToast('تمت الإضافة للاختبار!', 'success');
+        }
+        function deleteBankItem(i) {
+            const bank = getBank();
+            bank.splice(i, 1);
+            localStorage.setItem('smart_teacher_qbank_v2', JSON.stringify(bank));
+            renderBank();
+        }
+        function clearAllBank() { localStorage.removeItem('smart_teacher_qbank_v2'); renderBank(); }
+        function exportBankBackup() { downloadFile(JSON.stringify(getBank(), null, 2), 'question-bank.json', 'application/json'); }
+        function importBankBackup(e) {
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = ev => {
+                try {
+                    const arr = JSON.parse(ev.target.result);
+                    if (Array.isArray(arr)) { localStorage.setItem('smart_teacher_qbank_v2', JSON.stringify(arr)); renderBank(); showToast('تم استيراد البنك!', 'success'); }
+                } catch (err) { showToast('ملف غير صالح.', 'error'); }
+            };
+            r.readAsText(f);
+        }
+        function downloadFile(content, name, mime) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+            a.download = name; a.click();
+        }
+
+        // ==================== SHARE & STUDENT MODE ====================
         function encodeQuizData(obj) { return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
         function decodeQuizData(str) { return JSON.parse(decodeURIComponent(escape(atob(str)))); }
         function openShareModal() {
-            const qs = (currentWorksheet?.questions || []).filter(q => q.options?.length > 0);
+            const qs = currentWorksheet.questions.filter(q => q.options?.length > 0);
             if (!qs.length) return showToast('أضف أسئلة «ضع دائرة» أو «صح وخطأ» أولاً.', 'warning');
             const url = `${window.location.href.split('#')[0]}#quiz=${encodeQuizData({ t: currentWorksheet.title, q: qs.map(x => ({ x: x.text, o: x.options, a: x.correctAnswer, m: x.marks || 1 })) })}`;
             document.getElementById('share-url-input').value = url;
             const c = document.getElementById('qrcode-canvas'); c.innerHTML = '';
-            new QRCode(c, { text: url, width: 170, height: 170, colorDark: '#6B2538', colorLight: '#ffffff' });
+            new QRCode(c, { text: url, width: 170, height: 170, colorDark: currentTheme.primary, colorLight: '#ffffff' });
             toggleModal('share-modal', true);
         }
-        function closeShareModal() { toggleModal('share-modal', false); }
-        function copyShareUrl() { const i = document.getElementById('share-url-input'); i.select(); document.execCommand('copy'); showToast('تم نسخ الرابط!', 'success'); }
+        function copyShareUrl() {
+            const i = document.getElementById('share-url-input'); i.select(); document.execCommand('copy');
+            showToast('تم نسخ الرابط!', 'success');
+        }
         function checkSharedQuizFromURL() {
             if (!window.location.hash.startsWith('#quiz=')) return;
             try {
                 const d = decodeQuizData(window.location.hash.replace('#quiz=', ''));
                 currentWorksheet = { title: d.t, questions: d.q.map(x => ({ text: x.x, options: x.o, correctAnswer: x.a, marks: x.m || 1 })) };
-                document.getElementById('shared-student-banner').classList.remove('hidden'); switchTab('student');
+                document.getElementById('shared-student-banner').classList.remove('hidden');
+                switchTab('student');
             } catch (e) {}
         }
-
-        // ==================== STUDENT MODE ====================
         function renderStudentQuiz() {
             const c = document.getElementById('student-quiz-container');
             const a = document.getElementById('student-quiz-actions');
             document.getElementById('student-score-display').classList.add('hidden');
-            const qs = (currentWorksheet?.questions || []).filter(q => q.options?.length > 0);
-            if (!qs.length) { c.innerHTML = `<div class="bg-white dark:bg-[#23161B] p-8 rounded-2xl border border-burgundy-200 text-center font-bold">لا توجد أسئلة موضوعية (ضع دائرة/صح وخطأ) حالياً.</div>`; a.classList.add('hidden'); return; }
+            const qs = currentWorksheet.questions.filter(q => q.options?.length > 0);
+            if (!qs.length) {
+                c.innerHTML = `<div class="bg-white dark-card p-8 rounded-2xl border border-theme-soft text-center font-bold">لا توجد أسئلة موضوعية (ضع دائرة / صح وخطأ) حالياً.</div>`;
+                a.classList.add('hidden'); return;
+            }
             document.getElementById('student-quiz-title').textContent = currentWorksheet.title;
             c.innerHTML = qs.map((q, i) => `
-                <div class="bg-white dark:bg-[#23161B] rounded-2xl border border-burgundy-200 p-5 space-y-3" data-quiz-idx="${i}">
-                    <p class="font-bold text-sm flex gap-2"><span class="w-6 h-6 rounded-full bg-burgundy-600 text-white text-xs flex items-center justify-center">${i + 1}</span><span>${q.text}</span></p>
+                <div class="bg-white dark-card rounded-2xl border border-theme-soft p-5 space-y-3" data-quiz-idx="${i}">
+                    <p class="font-bold text-sm flex gap-2"><span class="w-6 h-6 rounded-full bg-theme text-white text-xs flex items-center justify-center">${i + 1}</span><span class="question-text">${formatArabicWithMath(q.text)}</span></p>
                     ${q.imageDataUrl ? `<img src="${q.imageDataUrl}" class="max-h-48 rounded-xl border p-1">` : ''}
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pr-8">${q.options.map((o, oi) => `<label class="flex items-center gap-2 p-2.5 rounded-xl border border-burgundy-100 cursor-pointer text-sm font-semibold"><input type="radio" name="quiz_q_${i}" value="${oi}" class="accent-burgundy-600"><span>${o}</span></label>`).join('')}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pr-8">${q.options.map((o, oi) => `<label class="flex items-center gap-2 p-2.5 rounded-xl border border-theme-soft cursor-pointer text-sm font-semibold"><input type="radio" name="quiz_q_${i}" value="${oi}" class="accent-[var(--primary)]"><span>${formatArabicWithMath(o)}</span></label>`).join('')}</div>
                     <div class="quiz-feedback hidden pr-8 text-xs font-bold p-2.5 rounded-xl"></div>
                 </div>`).join('');
             a.classList.remove('hidden');
         }
         function gradeStudentQuiz() {
             const qs = currentWorksheet.questions.filter(q => q.options?.length > 0);
-            let earned = 0, max = 0; const clean = s => (s || '').replace(/<[^>]*>/g, '').trim();
+            let earned = 0, max = 0;
             qs.forEach((q, i) => {
                 const m = parseFloat(q.marks) || 1; max += m;
                 const sel = document.querySelector(`input[name="quiz_q_${i}"]:checked`);
                 const fb = document.querySelector(`[data-quiz-idx="${i}"] .quiz-feedback`);
                 fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-rose-50', 'text-rose-800');
                 const val = sel ? q.options[parseInt(sel.value)] : null;
-                if (val && clean(val) === clean(q.correctAnswer)) { earned += m; fb.classList.add('bg-emerald-50', 'text-emerald-800'); fb.innerHTML = `✔ صحيحة! (+${m})`; }
-                else { fb.classList.add('bg-rose-50', 'text-rose-800'); fb.innerHTML = `✖ الصواب: ${q.correctAnswer}`; }
+                if (val && val.trim() === (q.correctAnswer || '').trim()) {
+                    earned += m; fb.classList.add('bg-emerald-50', 'text-emerald-800'); fb.innerHTML = `✔ إجابة صحيحة! (+${m})`;
+                } else {
+                    fb.classList.add('bg-rose-50', 'text-rose-800'); fb.innerHTML = `✖ الصواب: ${escapeHtml(q.correctAnswer)}`;
+                }
             });
-            const el = document.getElementById('student-score-display'); el.classList.remove('hidden'); el.innerHTML = `النتيجة: ${earned} / ${max}`;
+            const el = document.getElementById('student-score-display');
+            el.classList.remove('hidden'); el.innerHTML = `النتيجة: ${earned} / ${max}`;
         }
-        function resetStudentQuiz() { renderStudentQuiz(); }
-
-        // ==================== BANK & EXPORT ====================
-        function getBank() { try { return JSON.parse(localStorage.getItem('smart_teacher_bank') || '[]'); } catch (e) { return []; } }
-        function saveCurrentToBank() {
-            if (!currentWorksheet?.questions?.length) return showToast('لا توجد أسئلة لحفظها.', 'warning');
-            const b = getBank(); b.unshift({ ...currentWorksheet, createdAt: new Date().toLocaleString('ar-JO') });
-            localStorage.setItem('smart_teacher_bank', JSON.stringify(b)); renderBank(); showToast('تم الحفظ في بنك الأسئلة!', 'success');
-        }
-        function renderBank() {
-            const b = getBank(); document.getElementById('bank-count-badge').textContent = b.length;
-            const list = document.getElementById('bank-list');
-            if (!b.length) { list.innerHTML = `<div class="col-span-full bg-white dark:bg-[#23161B] rounded-2xl border p-10 text-center font-bold">بنك الأسئلة فارغ حالياً.</div>`; return; }
-            list.innerHTML = b.map((ws, i) => `<div class="bg-white dark:bg-[#23161B] rounded-2xl border border-burgundy-200 p-5 flex flex-col justify-between gap-3"><div><span class="text-[11px] font-bold text-burgundy-500">${ws.formVersion || ''} • ${ws.createdAt || ''}</span><h4 class="font-extrabold text-sm mt-1">${ws.title}</h4><p class="text-xs text-slate-500 mt-1">${ws.questions?.length || 0} أسئلة</p></div><div class="flex gap-2"><button onclick="loadFromBank(${i})" class="flex-1 py-2 bg-burgundy-100 text-burgundy-900 rounded-xl text-xs font-bold">فتح</button><button onclick="deleteFromBank(${i})" class="px-3 py-2 bg-rose-50 text-rose-600 rounded-xl text-xs"><i class="ph ph-trash"></i></button></div></div>`).join('');
-        }
-        function loadFromBank(i) { const b = getBank(); if (!b[i]) return; currentWorksheet = b[i]; renderWorksheet(currentWorksheet); switchTab('exam'); }
-        function deleteFromBank(i) { const b = getBank(); b.splice(i, 1); localStorage.setItem('smart_teacher_bank', JSON.stringify(b)); renderBank(); }
-        function clearAllBank() { localStorage.removeItem('smart_teacher_bank'); renderBank(); }
-        function exportBankBackup() { downloadFile(JSON.stringify(getBank(), null, 2), 'question-bank-backup.json', 'application/json'); }
-        function importBankBackup(e) {
-            const f = e.target.files[0]; if (!f) return;
-            const r = new FileReader(); r.onload = ev => { try { const arr = JSON.parse(ev.target.result); if (Array.isArray(arr)) { localStorage.setItem('smart_teacher_bank', JSON.stringify(arr)); renderBank(); showToast('تم استيراد البنك!', 'success'); } } catch (err) { showToast('ملف غير صالح.', 'error'); } }; r.readAsText(f);
-        }
-        function downloadFile(content, name, mime) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type: mime })); a.download = name; a.click(); showToast(`تم تصدير ${name}`, 'success'); }
     </script>
 </body>
 </html>
