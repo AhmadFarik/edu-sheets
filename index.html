@@ -839,6 +839,9 @@
                 updateWordCount();
                 showToast('تم قراءة الملف النصي!', 'success');
             } else if (name.endsWith('.pdf')) {
+                if (!window.pdfjsLib) {
+                    return showToast('مكتبة قراءة PDF غير متاحة حالياً. تأكد من الاتصال بالإنترنت.', 'error');
+                }
                 try {
                     currentPDF = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
                     document.getElementById('pdf-file-name').textContent = file.name;
@@ -1102,11 +1105,13 @@
         function splitQuestion(idx) {
             const q = currentWorksheet.questions[idx];
             if (!q || !q.text) return;
-            const mid = Math.floor(q.text.length / 2);
-            const splitPos = q.text.indexOf(' ', mid) > 0 ? q.text.indexOf(' ', mid) : mid;
-            const part1 = q.text.slice(0, splitPos).trim();
-            const part2 = q.text.slice(splitPos).trim();
-            if (!part2) return;
+            const cleanText = q.text.trim();
+            if (cleanText.length < 16) return showToast('النص قصير جداً للتقسيم.', 'warning');
+            const mid = Math.floor(cleanText.length / 2);
+            const splitPos = cleanText.indexOf(' ', mid) > 0 ? cleanText.indexOf(' ', mid) : mid;
+            const part1 = cleanText.slice(0, splitPos).trim();
+            const part2 = cleanText.slice(splitPos).trim();
+            if (!part1 || !part2) return;
             q.text = part1;
             currentWorksheet.questions.splice(idx + 1, 0, { ...q, text: part2, imageDataUrl: undefined });
             renderWorksheet();
@@ -1318,27 +1323,55 @@
         function exportMindMapSVG() { downloadFile(document.getElementById('mindmap-svg').outerHTML, `${currentMindMap.title || 'mindmap'}.svg`, 'image/svg+xml;charset=utf-8'); }
         function exportMindMapPNG() {
             const svgEl = document.getElementById('mindmap-svg');
-            const svgData = new XMLSerializer().serializeToString(svgEl);
-            const canvas = document.createElement('canvas');
-            const vb = svgEl.viewBox.baseVal;
-            canvas.width = vb.width * 2; canvas.height = vb.height * 2;
-            const ctx = canvas.getContext('2d');
-            const img = new Image();
-            img.onload = () => {
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                const a = document.createElement('a'); a.download = `${currentMindMap.title || 'mindmap'}.png`; a.href = canvas.toDataURL('image/png'); a.click();
-                showToast('تم تصدير PNG!', 'success');
-            };
-            img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+            if (!svgEl) return;
+            try {
+                const svgData = new XMLSerializer().serializeToString(svgEl);
+                const canvas = document.createElement('canvas');
+                const vb = svgEl.viewBox.baseVal;
+                canvas.width = (vb.width || 1100) * 2;
+                canvas.height = (vb.height || 580) * 2;
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+                img.onload = () => {
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const a = document.createElement('a');
+                    a.download = `${currentMindMap.title || 'mindmap'}.png`;
+                    a.href = canvas.toDataURL('image/png');
+                    a.click();
+                    showToast('تم تصدير PNG!', 'success');
+                };
+                img.onerror = () => showToast('تعذّر تحويل الخريطة إلى PNG.', 'error');
+                const bytes = new TextEncoder().encode(svgData);
+                let bin = '';
+                for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+                img.src = 'data:image/svg+xml;base64,' + btoa(bin);
+            } catch (err) {
+                showToast('حدث خطأ أثناء تصدير PNG.', 'error');
+            }
         }
 
         // ==================== QUESTION BANK ====================
-        function getBank() { try { return JSON.parse(localStorage.getItem('smart_teacher_qbank_v2') || '[]'); } catch (e) { return []; } }
+        function getBank() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem('smart_teacher_qbank_v2') || '[]');
+                return Array.isArray(parsed) ? parsed.map((item, idx) => ({ ...item, _id: item._id || `q_${idx}_${(item.text || '').slice(0, 12)}` })) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+        function saveBank(bank) {
+            localStorage.setItem('smart_teacher_qbank_v2', JSON.stringify(bank));
+        }
         function saveCurrentQuestionsToBank() {
             if (!currentWorksheet.questions.length) return showToast('لا توجد أسئلة لحفظها.', 'warning');
             const bank = getBank();
-            const added = currentWorksheet.questions.map(q => ({ ...q, savedAt: new Date().toLocaleDateString('ar-JO') }));
-            localStorage.setItem('smart_teacher_qbank_v2', JSON.stringify([...added, ...bank]));
+            const stamp = Date.now();
+            const added = currentWorksheet.questions.map((q, i) => ({
+                ...q,
+                _id: `q_${stamp}_${i}`,
+                savedAt: new Date().toLocaleDateString('ar-JO')
+            }));
+            saveBank([...added, ...bank]);
             renderBank();
             showToast(`تم حفظ ${added.length} سؤالاً في البنك!`, 'success');
         }
@@ -1352,29 +1385,29 @@
                 list.innerHTML = `<div class="col-span-full bg-white dark-card rounded-2xl border border-theme-soft p-10 text-center font-bold text-slate-500">لا توجد أسئلة مطابقة.</div>`;
                 return;
             }
-            list.innerHTML = filtered.map((item, i) => `
+            list.innerHTML = filtered.map((item) => `
                 <div class="bg-white dark-card rounded-2xl border border-theme-soft p-4 flex flex-col justify-between gap-3">
                     <div>
                         <span class="text-[10px] font-bold bg-theme-soft text-theme px-2 py-0.5 rounded-full">${escapeHtml(item.type || 'سؤال')} • ${item.marks || 2} علامة</span>
                         <p class="question-text text-xs font-bold mt-2">${formatArabicWithMath(item.text)}</p>
                     </div>
                     <div class="flex gap-2">
-                        <button onclick="addBankItemToExam(${i})" class="flex-1 py-1.5 btn-theme rounded-xl text-xs font-bold">إضافة للاختبار</button>
-                        <button onclick="deleteBankItem(${i})" class="px-2.5 py-1.5 bg-rose-50 text-rose-600 rounded-xl text-xs"><i class="ph ph-trash"></i></button>
+                        <button onclick="addBankItemToExam('${escapeHtml(item._id)}')" class="flex-1 py-1.5 btn-theme rounded-xl text-xs font-bold">إضافة للاختبار</button>
+                        <button onclick="deleteBankItem('${escapeHtml(item._id)}')" class="px-2.5 py-1.5 bg-rose-50 text-rose-600 rounded-xl text-xs"><i class="ph ph-trash"></i></button>
                     </div>
                 </div>`).join('');
         }
-        function addBankItemToExam(i) {
-            const bank = getBank();
-            if (!bank[i]) return;
-            currentWorksheet.questions.push({ ...bank[i] });
+        function addBankItemToExam(id) {
+            const item = getBank().find(b => b._id === id);
+            if (!item) return;
+            const { _id, savedAt, ...cleanQ } = item;
+            currentWorksheet.questions.push({ ...cleanQ });
             renderWorksheet();
             showToast('تمت الإضافة للاختبار!', 'success');
         }
-        function deleteBankItem(i) {
-            const bank = getBank();
-            bank.splice(i, 1);
-            localStorage.setItem('smart_teacher_qbank_v2', JSON.stringify(bank));
+        function deleteBankItem(id) {
+            const bank = getBank().filter(b => b._id !== id);
+            saveBank(bank);
             renderBank();
         }
         function clearAllBank() { localStorage.removeItem('smart_teacher_qbank_v2'); renderBank(); }
@@ -1385,7 +1418,7 @@
             r.onload = ev => {
                 try {
                     const arr = JSON.parse(ev.target.result);
-                    if (Array.isArray(arr)) { localStorage.setItem('smart_teacher_qbank_v2', JSON.stringify(arr)); renderBank(); showToast('تم استيراد البنك!', 'success'); }
+                    if (Array.isArray(arr)) { saveBank(arr); renderBank(); showToast('تم استيراد البنك!', 'success'); }
                 } catch (err) { showToast('ملف غير صالح.', 'error'); }
             };
             r.readAsText(f);
@@ -1423,10 +1456,6 @@
             } catch (e) {
                 showToast('انسخ الرابط يدوياً من الحقل.', 'warning');
             }
-        }
-        function copyShareUrl() {
-            const i = document.getElementById('share-url-input'); i.select(); document.execCommand('copy');
-            showToast('تم نسخ الرابط!', 'success');
         }
         function checkSharedQuizFromURL() {
             if (!window.location.hash.startsWith('#quiz=')) return;
