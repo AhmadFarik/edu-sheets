@@ -792,9 +792,10 @@
                 return `<span dir="ltr" class="math-token">${trimmed}</span>`;
             });
         }
-        // Smart Arabic PDF Text Cleaner (preserves line breaks)
+        // Smart Arabic PDF Text Cleaner (preserves line breaks and strips residual entities)
         function cleanPdfArabicText(raw) {
             return decodeHtmlEntities(raw || '')
+                .replace(/&(?:lt|gt|amp|quot|#39|nbsp);/gi, ' ')
                 .replace(/[\u064B-\u065F\u0670\u200E\u200F\u202A-\u202E\uFEFF]/g, '') // remove broken diacritics & bidi artifacts
                 .replace(/[-–—]{2,}\s*صفحة\s*\d+\s*[-–—]{2,}/gi, '\n')
                 .replace(/[✓✔•▪■◆●]/g, ' ')
@@ -1134,11 +1135,27 @@
         function editQuestionText(idx) {
             const q = currentWorksheet.questions[idx];
             if (!q) return;
-            const updated = prompt('تعديل نص السؤال:', q.text);
-            if (updated !== null && updated.trim()) {
-                q.text = updated.trim();
+            const card = document.querySelectorAll('#worksheet-questions-list .question-card')[idx];
+            const p = card ? card.querySelector('.question-text') : null;
+            if (!p) return;
+            p.contentEditable = 'true';
+            p.textContent = q.text;
+            p.focus();
+            p.classList.add('ring-2', 'ring-[var(--primary)]', 'rounded-lg', 'px-2', 'bg-theme-soft/60');
+            const commit = () => {
+                p.contentEditable = 'false';
+                p.classList.remove('ring-2', 'ring-[var(--primary)]', 'rounded-lg', 'px-2', 'bg-theme-soft/60');
+                const val = decodeHtmlEntities(p.textContent || '').trim();
+                if (val) q.text = val;
                 renderWorksheet();
-            }
+            };
+            p.onblur = commit;
+            p.onkeydown = (ev) => {
+                if (ev.key === 'Enter' && !ev.shiftKey) {
+                    ev.preventDefault();
+                    commit();
+                }
+            };
         }
 
         function renderWorksheet() {
@@ -1388,8 +1405,24 @@
             const url = `${window.location.href.split('#')[0]}#quiz=${encodeQuizData({ t: currentWorksheet.title, q: qs.map(x => ({ x: x.text, o: x.options, a: x.correctAnswer, m: x.marks || 1 })) })}`;
             document.getElementById('share-url-input').value = url;
             const c = document.getElementById('qrcode-canvas'); c.innerHTML = '';
-            new QRCode(c, { text: url, width: 170, height: 170, colorDark: currentTheme.primary, colorLight: '#ffffff' });
+            try {
+                if (typeof QRCode !== 'undefined') {
+                    new QRCode(c, { text: url, width: 170, height: 170, colorDark: currentTheme.primary, colorLight: '#ffffff' });
+                }
+            } catch (e) {
+                c.innerHTML = '<span class="text-xs text-slate-500">تعذّر إنشاء رمز QR</span>';
+            }
             toggleModal('share-modal', true);
+        }
+        function copyShareUrl() {
+            const i = document.getElementById('share-url-input');
+            i.select();
+            try {
+                document.execCommand('copy');
+                showToast('تم نسخ الرابط!', 'success');
+            } catch (e) {
+                showToast('انسخ الرابط يدوياً من الحقل.', 'warning');
+            }
         }
         function copyShareUrl() {
             const i = document.getElementById('share-url-input'); i.select(); document.execCommand('copy');
