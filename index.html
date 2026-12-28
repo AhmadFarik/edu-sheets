@@ -790,6 +790,8 @@
                 const trimmed = match.trim();
                 if (!trimmed) return match;
                 return `<span dir="ltr" class="math-token">${trimmed}</span>`;
+            });
+        }
         // Smart Arabic PDF Text Cleaner (preserves line breaks)
         function cleanPdfArabicText(raw) {
             return decodeHtmlEntities(raw || '')
