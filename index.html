@@ -304,12 +304,12 @@
                         <button onclick="applyPresetTheme('violet')" class="w-5 h-5 rounded-full border-2 border-white shadow-sm hover:scale-110 transition" style="background:#6D28D9" title="بنفسجي راقي"></button>
                         <button onclick="applyPresetTheme('amber')" class="w-5 h-5 rounded-full border-2 border-white shadow-sm hover:scale-110 transition" style="background:#B45309" title="عنبر دافئ"></button>
                         <button onclick="applyPresetTheme('slate')" class="w-5 h-5 rounded-full border-2 border-white shadow-sm hover:scale-110 transition" style="background:#334155" title="رمادي كلاسيكي"></button>
-                        <label class="w-5 h-5 rounded-full border-2 border-white shadow-sm cursor-pointer overflow-hidden flex items-center justify-center bg-gradient-to-tr from-pink-500 via-yellow-400 to-cyan-500" title="لون مخصص">
-                            <input type="color" id="custom-color-picker" class="opacity-0 w-0 h-0" oninput="applyCustomColor(this.value)">
+                        <label class="w-5 h-5 rounded-full border-2 border-white shadow-sm cursor-pointer overflow-hidden flex items-center justify-center bg-gradient-to-tr from-pink-500 via-yellow-400 to-cyan-500 relative" title="لون مخصص">
+                            <input type="color" id="custom-color-picker" class="opacity-0 absolute inset-0 w-full h-full cursor-pointer" oninput="applyCustomColor(this.value)">
                         </label>
                     </div>
                     <button onclick="toggleDarkMode()" class="hidden xl:flex p-2 rounded-xl bg-theme-soft text-theme border border-theme-soft" title="الوضع الليلي">
-                        <i class="ph ph-moon text-lg dark:hidden"></i><i class="ph ph-sun text-lg hidden dark:inline"></i>
+                        <i class="ph ph-moon text-lg"></i>
                     </button>
                 </div>
             </div>
@@ -394,6 +394,41 @@
                         <button onclick="generateMindMapFromLesson()" class="w-full py-2.5 bg-white dark:bg-[#1A1114] text-theme border border-theme-soft rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 hover:bg-theme-soft transition">
                             <i class="ph ph-tree-structure text-lg"></i><span>توليد خريطة ذهنية من النص</span>
                         </button>
+
+                        <!-- Book Index (TOC) Reference Panel -->
+                        <div class="pt-3 border-t border-theme-soft space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <h4 class="text-xs font-extrabold text-theme-deep flex items-center gap-1.5">
+                                    <i class="ph ph-bookmarks text-base text-theme"></i>
+                                    <span>فهرس الكتاب المرجعي (TOC)</span>
+                                </h4>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="detectBookIndexFromPDF()" class="text-[11px] font-bold text-theme hover:underline">اكتشاف الفهرس</button>
+                                    <button onclick="toggleTocEditor()" class="text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:underline">تعديل</button>
+                                </div>
+                            </div>
+
+                            <div id="toc-status-badge" class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
+                                لم يتم تحميل فهرس بعد — ارفع PDF أو أدخل الفهرس يدوياً.
+                            </div>
+
+                            <div id="toc-editor-box" class="hidden space-y-1.5 bg-theme-soft/50 p-2.5 rounded-xl border border-theme-soft">
+                                <label class="text-[11px] font-bold block">صيغة كل سطر: <span class="font-mono">عنوان الدرس | صفحة البداية - صفحة النهاية</span> (مثال: <span class="font-mono">تشابه المثلثات | 12 - 15</span>)</label>
+                                <textarea id="toc-manual-input" rows="4" placeholder="الوحدة الأولى: العلاقات في المثلثات | 1 - 10&#10;تشابه المثلثات | 11 - 16&#10;نظرية فيثاغورس | 17 - 22" class="w-full rounded-lg border border-theme-soft bg-white dark:bg-[#1A1114] p-2 text-xs outline-none"></textarea>
+                                <button onclick="saveManualBookIndex()" class="w-full py-1.5 btn-theme rounded-lg text-xs font-bold">اعتماد الفهرس</button>
+                            </div>
+
+                            <div id="toc-entries-list" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
+                                <select id="toc-topic-select" class="sm:col-span-7 rounded-xl border border-theme-soft bg-white dark:bg-[#1A1114] px-2.5 py-2 text-xs font-bold outline-none">
+                                    <option value="">اختر موضوعاً من الفهرس...</option>
+                                </select>
+                                <button onclick="generateWorksheetForSelectedTopic()" class="sm:col-span-5 py-2 btn-theme rounded-xl font-bold text-xs flex items-center justify-center gap-1 shadow">
+                                    <i class="ph ph-file-plus text-base"></i><span>ورقة عمل للموضوع</span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -619,6 +654,7 @@
         let currentTheme = PRESET_THEMES.burgundy;
         let currentPDF = null;
         let extractedTopics = [];
+        let bookIndex = []; // [{ title, startPage, endPage, source }]
         let showAnswers = false;
         let twoColumnMode = false;
         let mindMapMono = false;
@@ -678,8 +714,43 @@
             root.setProperty('--primary-soft', t.soft);
             root.setProperty('--primary-border', t.border);
             root.setProperty('--primary-text', t.text);
-            document.getElementById('custom-color-picker').value = t.primary;
-            renderMindMap();
+            const picker = document.getElementById('custom-color-picker');
+            if (picker && /^#[0-9A-Fa-f]{6}$/.test(t.primary)) {
+                picker.value = t.primary;
+            }
+            renderMindMap(false);
+        }
+        function applyPresetTheme(name) {
+            const t = PRESET_THEMES[name] || PRESET_THEMES.burgundy;
+            applyThemeVars(t);
+            localStorage.setItem('smart_teacher_color_theme', JSON.stringify(t));
+            showToast('تم تغيير لون المنصة!', 'success');
+        }
+        function applyCustomColor(hex) {
+            if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) return;
+            const t = {
+                primary: hex,
+                light: mixWhite(hex, 0.2),
+                soft: mixWhite(hex, 0.92),
+                border: mixWhite(hex, 0.72),
+                text: darken(hex, 0.65)
+            };
+            applyThemeVars(t);
+            localStorage.setItem('smart_teacher_color_theme', JSON.stringify(t));
+        }
+        function initThemeAndColors() {
+            if (localStorage.getItem('smart_teacher_dark') === '1') {
+                document.documentElement.classList.add('dark');
+            }
+            try {
+                const saved = localStorage.getItem('smart_teacher_color_theme');
+                if (saved) applyThemeVars(JSON.parse(saved));
+            } catch (e) {}
+        }
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('smart_teacher_dark', isDark ? '1' : '0');
+            renderMindMap(false);
         }
         function applyPresetTheme(name) {
             const t = PRESET_THEMES[name] || PRESET_THEMES.burgundy;
@@ -785,12 +856,19 @@
         // Isolate English/Math tokens in LTR spans inside RTL Arabic
         function formatArabicWithMath(text) {
             const decoded = decodeHtmlEntities(text);
-            const escaped = escapeHtml(decoded);
-            return escaped.replace(/([A-Za-z][A-Za-z0-9\+\-\=\/\^\(\)\.\,\<\>\≤\≥\s]{0,22}[A-Za-z0-9\)]|\d+\s*\/\s*\d+)/g, match => {
+            const placeholders = [];
+            const tokenized = decoded.replace(/([A-Za-z][A-Za-z0-9\+\-\=\/\^\(\)\.\,\<\>\≤\≥\s]{0,22}[A-Za-z0-9\)]|\d+\s*\/\s*\d+)/g, match => {
                 const trimmed = match.trim();
                 if (!trimmed) return match;
-                return `<span dir="ltr" class="math-token">${trimmed}</span>`;
+                const token = `@@MATH_${placeholders.length}@@`;
+                placeholders.push(`<span dir="ltr" class="math-token">${escapeHtml(trimmed)}</span>`);
+                return token;
             });
+            let escaped = escapeHtml(tokenized);
+            placeholders.forEach((html, i) => {
+                escaped = escaped.replace(`@@MATH_${i}@@`, html);
+            });
+            return escaped;
         }
         // Smart Arabic PDF Text Cleaner (preserves line breaks and strips residual entities)
         function cleanPdfArabicText(raw) {
@@ -851,22 +929,184 @@
                     document.getElementById('pdf-end-page').max = currentPDF.numPages;
                     document.getElementById('pdf-range-box').classList.remove('hidden');
                     checkPdfWarning();
+                    await detectBookIndexFromPDF(true);
                     await extractPDFPages();
                 } catch (err) {
                     showToast('تعذّر قراءة ملف PDF.', 'error');
                 }
             }
         }
-        function checkPdfWarning() {
-            const s = parseInt(document.getElementById('pdf-start-page').value) || 1;
-            const e = parseInt(document.getElementById('pdf-end-page').value) || s;
-            document.getElementById('pdf-warning-alert').classList.toggle('hidden', (e - s + 1) <= 5);
+        // ==================== BOOK INDEX (TOC) & TOPIC WORKSHEETS ====================
+        function toggleTocEditor() {
+            const box = document.getElementById('toc-editor-box');
+            if (!box) return;
+            const willShow = box.classList.contains('hidden');
+            box.classList.toggle('hidden', !willShow);
+            if (willShow && bookIndex.length) {
+                document.getElementById('toc-manual-input').value = bookIndex
+                    .map(e => `${e.title} | ${e.startPage} - ${e.endPage || e.startPage}`)
+                    .join('\n');
+            }
         }
-        async function extractPDFPages() {
-            if (!currentPDF) return;
-            const s = Math.max(1, parseInt(document.getElementById('pdf-start-page').value) || 1);
-            const e = Math.min(currentPDF.numPages, parseInt(document.getElementById('pdf-end-page').value) || s);
-            checkPdfWarning();
+
+        function saveManualBookIndex() {
+            const raw = (document.getElementById('toc-manual-input')?.value || '').trim();
+            if (!raw) return showToast('أدخل سطراً واحداً على الأقل في الفهرس.', 'warning');
+            const parsed = [];
+            for (const line of raw.split(/\r?\n/)) {
+                const clean = decodeHtmlEntities(line).trim();
+                if (!clean || isPageMarker(clean)) continue;
+                const match = clean.match(/^(.+?)\s*(?:\||[-–—]+)\s*(\d+)(?:\s*(?:[-–—]|إلى|الى)\s*(\d+))?$/);
+                if (match) {
+                    const startPage = Math.max(1, parseInt(match[2], 10) || 1);
+                    const endPage = Math.max(startPage, parseInt(match[3] || match[2], 10) || startPage);
+                    parsed.push({ title: match[1].trim(), startPage, endPage, source: 'manual' });
+                } else {
+                    parsed.push({ title: clean, startPage: 1, endPage: currentPDF?.numPages || 1, source: 'manual' });
+                }
+            }
+            if (!parsed.length) return showToast('تعذّر قراءة عناصر الفهرس.', 'warning');
+            bookIndex = parsed;
+            renderBookIndexUI();
+            document.getElementById('toc-editor-box').classList.add('hidden');
+            showToast(`تم اعتماد ${bookIndex.length} عنواناً في الفهرس.`, 'success');
+        }
+
+        function flattenPdfOutline(items, pdfNumPages, acc = []) {
+            if (!Array.isArray(items)) return acc;
+            for (const item of items) {
+                const title = cleanPdfArabicText(item.title || '');
+                let pageNum = null;
+                if (typeof item.dest === 'string' && currentPDF?.getDestination) {
+                    // handled below in async wrapper if needed
+                } else if (Array.isArray(item.dest) && currentPDF?.getPageIndex) {
+                    acc.push({ title, destRef: item.dest[0], source: 'outline' });
+                    if (Array.isArray(item.items)) flattenPdfOutline(item.items, pdfNumPages, acc);
+                    continue;
+                }
+                if (title && !isPageMarker(title)) {
+                    acc.push({ title, startPage: pageNum || 1, endPage: pdfNumPages || 1, source: 'outline' });
+                }
+                if (Array.isArray(item.items)) flattenPdfOutline(item.items, pdfNumPages, acc);
+            }
+            return acc;
+        }
+
+        async function detectBookIndexFromPDF(silent = false) {
+            if (!currentPDF) {
+                if (!silent) toggleTocEditor();
+                return;
+            }
+            try {
+                const entries = [];
+                if (typeof currentPDF.getOutline === 'function') {
+                    const outline = await currentPDF.getOutline();
+                    if (Array.isArray(outline) && outline.length) {
+                        const rawOutline = flattenPdfOutline(outline, currentPDF.numPages, []);
+                        for (let i = 0; i < rawOutline.length; i++) {
+                            const node = rawOutline[i];
+                            let startPage = node.startPage || 1;
+                            if (node.destRef && typeof currentPDF.getPageIndex === 'function') {
+                                try {
+                                    const idx = await currentPDF.getPageIndex(node.destRef);
+                                    startPage = idx + 1;
+                                } catch (e) {}
+                            }
+                            entries.push({ title: node.title, startPage, endPage: currentPDF.numPages, source: 'outline' });
+                        }
+                        for (let i = 0; i < entries.length; i++) {
+                            const nextStart = entries[i + 1]?.startPage;
+                            if (nextStart && nextStart >= entries[i].startPage) {
+                                entries[i].endPage = Math.max(entries[i].startPage, nextStart - 1);
+                            }
+                        }
+                    }
+                }
+
+                // Fallback: scan first 6 pages for TOC-like lines with page numbers
+                if (!entries.length) {
+                    const scanLimit = Math.min(6, currentPDF.numPages);
+                    for (let p = 1; p <= scanLimit; p++) {
+                        const page = await currentPDF.getPage(p);
+                        const content = await page.getTextContent();
+                        const lines = [];
+                        let buf = '';
+                        for (const it of content.items) {
+                            buf += (buf ? ' ' : '') + it.str;
+                            if (it.hasEOL) { lines.push(buf); buf = ''; }
+                        }
+                        if (buf) lines.push(buf);
+                        for (const rawLine of lines) {
+                            const clean = cleanPdfArabicText(rawLine);
+                            const m = clean.match(/^(.{4,70}?)\s*(?:\.{2,}|…+|\s+)\s*(\d{1,3})$/);
+                            if (m && !isPageMarker(m[1])) {
+                                const sp = Math.min(currentPDF.numPages, Math.max(1, parseInt(m[2], 10)));
+                                entries.push({ title: m[1].trim(), startPage: sp, endPage: currentPDF.numPages, source: 'toc-scan' });
+                            }
+                        }
+                    }
+                    // Deduplicate & compute ranges
+                    const unique = [];
+                    const seen = new Set();
+                    for (const e of entries) {
+                        const key = e.title.toLowerCase();
+                        if (!seen.has(key)) { seen.add(key); unique.push(e); }
+                    }
+                    entries.length = 0;
+                    for (let i = 0; i < unique.length; i++) {
+                        const cur = unique[i];
+                        const next = unique[i + 1];
+                        cur.endPage = (next && next.startPage >= cur.startPage) ? Math.max(cur.startPage, next.startPage - 1) : Math.min(currentPDF.numPages, cur.startPage + 4);
+                        entries.push(cur);
+                    }
+                }
+
+                if (entries.length) {
+                    bookIndex = entries.slice(0, 30);
+                    renderBookIndexUI();
+                    if (!silent) showToast(`تم اكتشاف ${bookIndex.length} عنواناً من فهرس الكتاب.`, 'success');
+                } else if (!silent) {
+                    toggleTocEditor();
+                    showToast('لم يُعثر على فهرس تلقائي؛ يمكنك إدخاله يدوياً.', 'info');
+                }
+            } catch (err) {
+                if (!silent) showToast('تعذّر قراءة فهرس الكتاب.', 'warning');
+            }
+        }
+
+        function renderBookIndexUI() {
+            const status = document.getElementById('toc-status-badge');
+            const list = document.getElementById('toc-entries-list');
+            const select = document.getElementById('toc-topic-select');
+            if (!status || !list || !select) return;
+
+            if (!bookIndex.length) {
+                status.textContent = 'لم يتم تحميل فهرس بعد — ارفع PDF أو أدخل الفهرس يدوياً.';
+                list.innerHTML = '';
+                select.innerHTML = '<option value="">اختر موضوعاً من الفهرس...</option>';
+                return;
+            }
+
+            status.textContent = `الفهرس المعتمد: ${bookIndex.length} موضوعاً/عنواناً`;
+            select.innerHTML = '<option value="">اختر موضوعاً من الفهرس...</option>' + bookIndex.map((e, idx) =>
+                `<option value="${idx}">${escapeHtml(e.title)} (ص ${e.startPage}–${e.endPage})</option>`
+            ).join('');
+
+            list.innerHTML = bookIndex.map((e, idx) => `
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl border border-theme-soft bg-theme-soft/40">
+                    <button onclick="previewBookIndexTopic(${idx})" class="text-right flex-1 truncate font-bold hover:text-theme" title="معاينة صفحات الموضوع">
+                        ${escapeHtml(e.title)}
+                    </button>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white dark:bg-[#1A1114] text-theme border border-theme-soft shrink-0">ص ${e.startPage}–${e.endPage}</span>
+                    <button onclick="generateWorksheetForTopicIndex(${idx})" class="text-[11px] font-bold btn-theme px-2 py-1 rounded-lg shrink-0">ورقة عمل</button>
+                </div>
+            `).join('');
+        }
+
+        async function extractRangeTextFromPDF(startPage, endPage) {
+            if (!currentPDF) return '';
+            const s = Math.max(1, Math.min(currentPDF.numPages, startPage || 1));
+            const e = Math.max(s, Math.min(currentPDF.numPages, endPage || s));
             let text = '';
             for (let i = s; i <= e; i++) {
                 const p = await currentPDF.getPage(i);
@@ -875,87 +1115,119 @@
                 let lineBuf = '';
                 for (const it of c.items) {
                     lineBuf += (lineBuf ? ' ' : '') + it.str;
-                    if (it.hasEOL) {
-                        pageLines.push(lineBuf);
-                        lineBuf = '';
-                    }
+                    if (it.hasEOL) { pageLines.push(lineBuf); lineBuf = ''; }
                 }
                 if (lineBuf) pageLines.push(lineBuf);
                 text += `\n${pageLines.join('\n')}\n`;
             }
-            document.getElementById('lesson-text').value = cleanPdfArabicText(text);
+            return cleanPdfArabicText(text);
+        }
+
+        async function previewBookIndexTopic(idx) {
+            const entry = bookIndex[idx];
+            if (!entry) return;
+            if (currentPDF) {
+                document.getElementById('pdf-start-page').value = entry.startPage;
+                document.getElementById('pdf-end-page').value = entry.endPage;
+                const rangeText = await extractRangeTextFromPDF(entry.startPage, entry.endPage);
+                if (rangeText) {
+                    document.getElementById('lesson-text').value = rangeText;
+                    updateWordCount();
+                    analyzeLesson();
+                    showToast(`تم عرض صفحات الموضوع: ${entry.title}`, 'success');
+                    return;
+                }
+            }
+            showToast(`الموضوع: ${entry.title} (صفحات ${entry.startPage}–${entry.endPage})`, 'info');
+        }
+
+        function generateWorksheetForSelectedTopic() {
+            const select = document.getElementById('toc-topic-select');
+            const idx = parseInt(select?.value, 10);
+            if (Number.isNaN(idx) || !bookIndex[idx]) {
+                return showToast('اختر موضوعاً من الفهرس أولاً.', 'warning');
+            }
+            generateWorksheetForTopicIndex(idx);
+        }
+
+        async function generateWorksheetForTopicIndex(idx) {
+            const entry = bookIndex[idx];
+            if (!entry) return;
+
+            let topicText = '';
+            if (currentPDF) {
+                topicText = await extractRangeTextFromPDF(entry.startPage, entry.endPage);
+            }
+            if (!topicText) {
+                const raw = document.getElementById('lesson-text').value.trim();
+                if (!raw) return showToast('ارفع الكتاب أو الصق نص الدرس أولاً.', 'warning');
+                const matchingLines = raw.split(/\r?\n+/).filter(l => l.includes(entry.title.split(':')[0].trim()));
+                topicText = matchingLines.length ? matchingLines.join('\n') : raw;
+            }
+
+            document.getElementById('lesson-text').value = topicText;
             updateWordCount();
-            showToast(`تم استخراج وتنظيف (${e - s + 1}) صفحات!`, 'success');
-        }
-        function clearLessonText() { document.getElementById('lesson-text').value = ''; updateWordCount(); }
-        function updateWordCount() {
-            const t = document.getElementById('lesson-text').value.trim();
-            document.getElementById('word-count-badge').textContent = `${t ? t.split(/\s+/).length : 0} كلمة`;
-        }
 
-        function loadDemoLesson() {
-            document.getElementById('lesson-text').value = `الوحدة: العلاقات في المثلثات والنسب المثلثية
-تشابه المثلثات: يتشابه المثلثان باستعمال حالات AA و SSS و SAS.
-تطابق المثلثات: يتطابق المثلثان باستعمال حالات HL و ASA و AAS و SAS و SSS.
-نظرية فيثاغورس: توظف لإيجاد أطوال أضلاع مجهولة في المثلث قائم الزاوية.
-1- أوجد طول الوتر في مثلث قائم الزاوية طولا ضلعي القائمة فيه 6 و 8؟
-2- قارن بين حالتي التشابه AA والتطابق SSS؟
-3- برهن أن المثلثين متشابهان إذا تساوت زاويتان متناظرتان؟
-4- احسب ناتج جمع الكسرين 1/2 + 1/4؟
-5- وضح أهمية المثلثات في تصميم الجسور والمنشآت الهندسية؟`;
-            updateWordCount();
-            analyzeLesson();
-            showToast('تم تحميل النموذج التجريبي!', 'success');
-        }
+            // Update worksheet header for this specific topic worksheet
+            const examNameInput = document.getElementById('exam-name');
+            if (examNameInput) {
+                examNameInput.value = `ورقة عمل: ${entry.title}`;
+                syncExamHeader();
+            }
 
-        // ==================== TAB 1: ANALYZE LESSON & TOPICS ====================
-        function analyzeLesson() {
-            const raw = document.getElementById('lesson-text').value.trim();
-            if (!raw) return showToast('أدخل نص الدرس أولاً.', 'warning');
-            const lines = raw.split(/\n+/).map(cleanPdfArabicText).filter(l => l.length > 3);
-            const title = lines[0]?.slice(0, 60) || 'تحليل الدرس';
-            const concepts = lines.filter(l => l.includes(':') && l.split(':')[0].length < 40).slice(0, 6);
-            const ideas = lines.filter(l => !l.endsWith('؟') && l.length > 15 && l.length < 150).slice(0, 6);
-            const objectives = [
-                `أن يتعرف الطالب على المفاهيم الأساسية في درس «${title.split(':')[0]}».`,
-                `أن يميّز الطالب بين العلاقات والقوانين الواردة في الدرس.`,
-                `أن يوظف الطالب المهارات المكتسبة في حل تمارين تطبيقية.`
-            ];
+            // Replace current questions with focused questions for the selected topic
+            currentWorksheet.questions = [];
+            const lines = topicText.split(/\r?\n+/).map(cleanPdfArabicText).filter(l => l.length > 5 && !isPageMarker(l));
+            const maxLimit = Math.min(8, parseInt(document.getElementById('max-questions-limit')?.value) || 8);
 
-            document.getElementById('analysis-placeholder').classList.add('hidden');
-            document.getElementById('analysis-container').classList.remove('hidden');
-            document.getElementById('analysis-content').innerHTML = `
-                <h4 class="text-base font-extrabold text-theme border-b border-theme-soft pb-2">${formatArabicWithMath(title)}</h4>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                    <div class="bg-theme-soft p-3.5 rounded-xl">
-                        <strong class="text-theme-deep">الأفكار الرئيسية:</strong>
-                        <ul class="list-disc list-inside mt-1.5 space-y-1">${ideas.map(i => `<li>${formatArabicWithMath(i)}</li>`).join('')}</ul>
-                    </div>
-                    <div class="bg-theme-soft p-3.5 rounded-xl">
-                        <strong class="text-theme-deep">الأهداف التعليمية:</strong>
-                        <ul class="list-disc list-inside mt-1.5 space-y-1">${objectives.map(o => `<li>${escapeHtml(o)}</li>`).join('')}</ul>
-                    </div>
-                </div>
-                ${concepts.length ? `<div class="space-y-1.5"><strong class="text-xs text-theme-deep">المصطلحات والمفاهيم:</strong><div class="flex flex-wrap gap-1.5">${concepts.map(c => `<span class="bg-theme-soft border border-theme-soft text-theme text-[11px] font-bold px-2.5 py-1 rounded-full">${escapeHtml(c.split(':')[0])}</span>`).join('')}</div></div>` : ''}`;
+            const questionStartRegex = /^(\(?\d+[\-\.\)\s]+|أوجد|أجد|احسب|أمثل|برهن|اختر|أختار|صل|ما قيمة|وضح|قارن|حدد|علل|فسر|اذكر|أكمل|ضع دائرة|أحل|أكتب|أصف|أثبت)/;
+            const solutionStepRegex = /^(بتعويض|بالتبسيط|بالتحليل|أعوض|ألاحظ|إذن|ومنها|ومنه|الخطوة|أختار نقطة|أظلل منطقة|أتحقق|التحقق)/;
 
-            extractTopicsList();
-            showToast('تم تحليل الدرس واستخراج المواضيع!', 'success');
-        }
+            const extracted = lines
+                .filter(l => !solutionStepRegex.test(l) && (questionStartRegex.test(l) || l.endsWith('؟') || l.endsWith('?')))
+                .map(l => decodeHtmlEntities(l).replace(/^(\d+[\-\.\)]|\(?\d+\)?)\s+/, '').trim())
+                .filter(l => l.length >= 10 && l.length <= 360)
+                .slice(0, maxLimit);
 
-        function extractTopicsList() {
-            const raw = document.getElementById('lesson-text').value.trim();
-            if (!raw) return;
-            const lines = raw.split(/\n+/).map(cleanPdfArabicText).filter(l => l.length > 3 && !isPageMarker(l));
-            const candidates = lines
-                .filter(l => (l.includes(':') && l.split(':')[0].length < 45) || (l.length < 45 && !l.includes('؟')))
-                .map(l => l.split(':')[0].trim())
-                .filter(t => t.length > 2 && !isPageMarker(t));
-            extractedTopics = [...new Set(candidates)].slice(0, 10);
-            document.getElementById('analysis-topics-count').textContent = `${extractedTopics.length} موضوعات`;
-            const list = document.getElementById('exam-topics-list');
-            list.innerHTML = extractedTopics.length
-                ? extractedTopics.map(t => `<label class="flex items-center gap-2 p-2 rounded-xl border border-theme-soft bg-theme-soft/50 cursor-pointer"><input type="checkbox" class="exam-topic-cb accent-[var(--primary)]" value="${escapeHtml(t)}" checked><span class="font-bold truncate">${escapeHtml(t)}</span></label>`).join('')
-                : `<p class="text-slate-500 text-center py-2">لا توجد عناوين فرعية واضحة.</p>`;
+            if (extracted.length) {
+                currentWorksheet.questions = extracted.map(text => ({
+                    type: 'إنشائي/مقالي',
+                    text,
+                    options: [],
+                    correctAnswer: 'يُراجع حسب صفحات الدرس',
+                    marks: 2
+                }));
+            } else {
+                // Build guided worksheet prompts from the topic's concepts/lines
+                const concepts = lines.filter(l => l.length >= 15 && l.length <= 160).slice(0, 3);
+                currentWorksheet.questions = [
+                    {
+                        type: 'إنشائي/مقالي',
+                        text: `لخّص الفكرة الرئيسة لموضوع «${entry.title}» من واقع الكتاب.`,
+                        options: [],
+                        correctAnswer: concepts[0] || 'يُراجع حسب الكتاب',
+                        marks: 3
+                    },
+                    {
+                        type: 'أكمل الفراغ',
+                        text: `اذكر أهم مفهومين أو قاعدتين وردتا في موضوع «${entry.title}»: 1- ........... 2- ...........`,
+                        options: [],
+                        correctAnswer: concepts[1] || 'يُراجع حسب الكتاب',
+                        marks: 3
+                    },
+                    {
+                        type: 'صح وخطأ',
+                        text: `يرتبط موضوع «${entry.title}» (صفحات ${entry.startPage}–${entry.endPage}) بتطبيقات عملية في الحياة.`,
+                        options: ['صح', 'خطأ'],
+                        correctAnswer: 'صح',
+                        marks: 2
+                    }
+                ];
+            }
+
+            renderWorksheet();
+            switchTab('exam');
+            showToast(`تم تجهيز ورقة عمل لموضوع: ${entry.title}`, 'success');
         }
 
         // ==================== SMART QUESTION EXTRACTOR (FIXED) ====================
@@ -1253,9 +1525,9 @@
         }
         function addMainBranch() {
             currentMindMap.branches.push({ label: `فرع جديد ${currentMindMap.branches.length + 1}`, collapsed: false, children: [{ label: 'فكرة فرعية' }] });
-            renderMindMap();
+            renderMindMap(true);
         }
-        function renderMindMap() {
+        function renderMindMap(rebuildEditor = true) {
             const svg = document.getElementById('mindmap-svg');
             if (!svg) return;
             document.getElementById('mm-hdr-title').textContent = currentMindMap.title || 'خريطة ذهنية';
@@ -1304,19 +1576,19 @@
             out += `<rect x="${cx - 102}" y="${cy - 34}" width="204" height="68" rx="20" fill="${pColor}" stroke="${mindMapMono ? '#9CA3AF' : currentTheme.border}" stroke-width="3"/>`;
             out += `<text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900">${escapeHtml(currentMindMap.central)}</text>`;
             svg.innerHTML = out;
-            renderMindMapEditor();
+            if (rebuildEditor) renderMindMapEditor();
         }
         function renderMindMapEditor() {
             document.getElementById('mindmap-editor-list').innerHTML = currentMindMap.branches.map((b, bi) => `
                 <div class="rounded-xl border border-theme-soft bg-theme-soft/50 p-3 space-y-2">
                     <div class="flex items-center gap-1.5">
-                        <input value="${escapeHtml(b.label)}" oninput="currentMindMap.branches[${bi}].label=this.value;renderMindMap()" class="flex-1 bg-white dark:bg-[#1A1114] rounded-lg px-2 py-1 border border-theme-soft font-bold text-xs outline-none">
-                        <button onclick="currentMindMap.branches[${bi}].collapsed=!currentMindMap.branches[${bi}].collapsed;renderMindMap()" class="px-2 py-1 rounded-lg bg-white text-theme font-bold border border-theme-soft">${b.collapsed ? '+' : '-'}</button>
-                        <button onclick="currentMindMap.branches.splice(${bi},1);renderMindMap()" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600"><i class="ph ph-trash"></i></button>
+                        <input value="${escapeHtml(b.label)}" oninput="currentMindMap.branches[${bi}].label=this.value;renderMindMap(false)" class="flex-1 bg-white dark:bg-[#1A1114] rounded-lg px-2 py-1 border border-theme-soft font-bold text-xs outline-none">
+                        <button onclick="currentMindMap.branches[${bi}].collapsed=!currentMindMap.branches[${bi}].collapsed;renderMindMap(true)" class="px-2 py-1 rounded-lg bg-white text-theme font-bold border border-theme-soft">${b.collapsed ? '+' : '-'}</button>
+                        <button onclick="currentMindMap.branches.splice(${bi},1);renderMindMap(true)" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600"><i class="ph ph-trash"></i></button>
                     </div>
                     <div class="space-y-1 pr-2">
-                        ${(b.children || []).map((c, ci) => `<div class="flex gap-1"><input value="${escapeHtml(c.label)}" oninput="currentMindMap.branches[${bi}].children[${ci}].label=this.value;renderMindMap()" class="flex-1 bg-white dark:bg-[#1A1114] rounded px-2 py-0.5 border border-theme-soft text-[11px] outline-none"><button onclick="currentMindMap.branches[${bi}].children.splice(${ci},1);renderMindMap()" class="text-rose-500">×</button></div>`).join('')}
-                        <button onclick="currentMindMap.branches[${bi}].children.push({label:'فكرة فرعية'});renderMindMap()" class="text-[11px] font-bold text-theme hover:underline">+ إضافة فرع ثانوي</button>
+                        ${(b.children || []).map((c, ci) => `<div class="flex gap-1"><input value="${escapeHtml(c.label)}" oninput="currentMindMap.branches[${bi}].children[${ci}].label=this.value;renderMindMap(false)" class="flex-1 bg-white dark:bg-[#1A1114] rounded px-2 py-0.5 border border-theme-soft text-[11px] outline-none"><button onclick="currentMindMap.branches[${bi}].children.splice(${ci},1);renderMindMap(true)" class="text-rose-500">×</button></div>`).join('')}
+                        <button onclick="currentMindMap.branches[${bi}].children.push({label:'فكرة فرعية'});renderMindMap(true)" class="text-[11px] font-bold text-theme hover:underline">+ إضافة فرع ثانوي</button>
                     </div>
                 </div>`).join('');
         }
@@ -1392,8 +1664,8 @@
                         <p class="question-text text-xs font-bold mt-2">${formatArabicWithMath(item.text)}</p>
                     </div>
                     <div class="flex gap-2">
-                        <button onclick="addBankItemToExam('${escapeHtml(item._id)}')" class="flex-1 py-1.5 btn-theme rounded-xl text-xs font-bold">إضافة للاختبار</button>
-                        <button onclick="deleteBankItem('${escapeHtml(item._id)}')" class="px-2.5 py-1.5 bg-rose-50 text-rose-600 rounded-xl text-xs"><i class="ph ph-trash"></i></button>
+                        <button data-bank-id="${encodeURIComponent(item._id)}" onclick="addBankItemToExam(decodeURIComponent(this.dataset.bankId))" class="flex-1 py-1.5 btn-theme rounded-xl text-xs font-bold">إضافة للاختبار</button>
+                        <button data-bank-id="${encodeURIComponent(item._id)}" onclick="deleteBankItem(decodeURIComponent(this.dataset.bankId))" class="px-2.5 py-1.5 bg-rose-50 text-rose-600 rounded-xl text-xs"><i class="ph ph-trash"></i></button>
                     </div>
                 </div>`).join('');
         }
