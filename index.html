@@ -790,16 +790,16 @@
                 const trimmed = match.trim();
                 if (!trimmed) return match;
                 return `<span dir="ltr" class="math-token">${trimmed}</span>`;
-            });
-        }
-
-        // Smart Arabic PDF Text Cleaner
+        // Smart Arabic PDF Text Cleaner (preserves line breaks)
         function cleanPdfArabicText(raw) {
             return decodeHtmlEntities(raw || '')
                 .replace(/[\u064B-\u065F\u0670\u200E\u200F\u202A-\u202E\uFEFF]/g, '') // remove broken diacritics & bidi artifacts
-                .replace(/[-–—]{2,}\s*صفحة\s*\d+\s*[-–—]{2,}/gi, ' ')
+                .replace(/[-–—]{2,}\s*صفحة\s*\d+\s*[-–—]{2,}/gi, '\n')
                 .replace(/[✓✔•▪■◆●]/g, ' ')
-                .replace(/\s{2,}/g, ' ')
+                .split(/\r?\n/)
+                .map(line => line.replace(/[ \t]{2,}/g, ' ').trim())
+                .filter(Boolean)
+                .join('\n')
                 .trim();
         }
 
@@ -865,7 +865,17 @@
             for (let i = s; i <= e; i++) {
                 const p = await currentPDF.getPage(i);
                 const c = await p.getTextContent();
-                text += `\n` + c.items.map(it => it.str).join(' ') + '\n';
+                const pageLines = [];
+                let lineBuf = '';
+                for (const it of c.items) {
+                    lineBuf += (lineBuf ? ' ' : '') + it.str;
+                    if (it.hasEOL) {
+                        pageLines.push(lineBuf);
+                        lineBuf = '';
+                    }
+                }
+                if (lineBuf) pageLines.push(lineBuf);
+                text += `\n${pageLines.join('\n')}\n`;
             }
             document.getElementById('lesson-text').value = cleanPdfArabicText(text);
             updateWordCount();
@@ -954,9 +964,12 @@
 
             // Filter out page markers and solution-step fragments
             const solutionStepRegex = /^(بتعويض|بالتبسيط|بالتحليل|أعوض|ألاحظ|إذن|ومنها|ومنه|الخطوة|أختار نقطة|أظلل منطقة|أتحقق|التحقق)/;
-            const questionStartRegex = /^(\d+[\-\.\)]\s+|أوجد|احسب|برهن|اختر|صل|ما قيمة|وضح|قارن|حدد|علل|فسر|اذكر|أكمل|ضع دائرة|أحل|أكتب|أصف|أثبت)/;
+            const questionStartRegex = /^(\(?\d+[\-\.\)\s]+|أوجد|أجد|احسب|أمثل|برهن|اختر|أختار|صل|ما قيمة|وضح|قارن|حدد|علل|فسر|اذكر|أكمل|ضع دائرة|أحل|أكتب|أصف|أثبت)/;
 
-            const rawLines = raw.split(/\n+/).map(cleanPdfArabicText).filter(l => l.length > 3 && !isPageMarker(l));
+            const rawLines = raw
+                .split(/\r?\n+/)
+                .map(cleanPdfArabicText)
+                .filter(l => l.length > 3 && !isPageMarker(l));
 
             const groupedQuestions = [];
             let currentQ = '';
@@ -969,28 +982,45 @@
                 const endsWithQMark = line.endsWith('؟') || line.endsWith('?');
 
                 if (isNewQ) {
-                    if (currentQ.length >= 12) groupedQuestions.push(currentQ.trim());
+                    if (currentQ.length >= 10) groupedQuestions.push(currentQ.trim());
                     currentQ = line;
-                } else if (currentQ && currentQ.length < 280) {
+                } else if (currentQ && currentQ.length < 340) {
                     currentQ += ' ' + line;
-                } else if (endsWithQMark && line.length >= 12 && line.length <= 320) {
+                } else if (endsWithQMark && line.length >= 10 && line.length <= 420) {
                     groupedQuestions.push(line);
                 }
 
-                if (currentQ && (endsWithQMark || currentQ.length >= 280)) {
+                if (currentQ && (endsWithQMark || currentQ.length >= 340)) {
                     groupedQuestions.push(currentQ.trim());
                     currentQ = '';
                 }
             }
-            if (currentQ.length >= 12) groupedQuestions.push(currentQ.trim());
+            if (currentQ.length >= 10) groupedQuestions.push(currentQ.trim());
 
-            const filtered = groupedQuestions.filter(q => {
-                if (q.length < 12 || q.length > 360) return false;
+            let filtered = groupedQuestions.filter(q => {
+                if (q.length < 10 || q.length > 460) return false;
                 if (scope === 'selected' && selectedTopics.length > 0) {
                     return selectedTopics.some(t => q.includes(t));
                 }
                 return true;
-            }).slice(0, maxLimit);
+            });
+
+            // Smart fallback when strict patterns match nothing (e.g., dense PDF text)
+            if (!filtered.length) {
+                const fallbackSegments = raw
+                    .replace(/\s+/g, ' ')
+                    .split(/(?<=[؟?.!:])\s+|(?=\s+\d+[\-\.\)]\s+)/)
+                    .map(s => cleanPdfArabicText(s))
+                    .filter(s => s.length >= 15 && s.length <= 420 && !isPageMarker(s) && !solutionStepRegex.test(s));
+                filtered = fallbackSegments.filter(q => {
+                    if (scope === 'selected' && selectedTopics.length > 0) {
+                        return selectedTopics.some(t => q.includes(t));
+                    }
+                    return true;
+                });
+            }
+
+            filtered = filtered.slice(0, maxLimit);
 
             if (!filtered.length) {
                 showToast('لم يُعثر على أسئلة واضحة. يمكنك الإضافة يدوياً.', 'warning');
