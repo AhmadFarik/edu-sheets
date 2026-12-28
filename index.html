@@ -125,10 +125,12 @@
 
         /* ================= A4 PRINT STYLING (CLEAN, NO URLS) ================= */
         @media print {
-            @page { size: A4 portrait; margin: 10mm; }
+            @page { size: A4 portrait; margin: 0; }
             html, body {
                 background: #ffffff !important;
                 color: #111827 !important;
+                padding: 10mm !important;
+                margin: 0 !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
@@ -451,6 +453,17 @@
                             </div>
                         </div>
 
+                        <!-- Max Questions Limit -->
+                        <div class="pt-3 border-t border-theme-soft flex items-center justify-between gap-2 text-xs font-extrabold">
+                            <label for="max-questions-limit">السقف الافتراضي لعدد الأسئلة:</label>
+                            <select id="max-questions-limit" class="rounded-xl border border-theme-soft bg-white dark:bg-[#1A1114] px-3 py-1.5 font-bold outline-none">
+                                <option value="10" selected>10 أسئلة</option>
+                                <option value="15">15 سؤالاً</option>
+                                <option value="20">20 سؤالاً</option>
+                                <option value="30">30 سؤالاً</option>
+                            </select>
+                        </div>
+
                         <!-- Distribute Marks Evenly -->
                         <div class="pt-3 border-t border-theme-soft space-y-2">
                             <label class="text-xs font-extrabold block">توزيع الدرجات بالتساوي على الأسئلة:</label>
@@ -480,6 +493,7 @@
                             <button onclick="toggleAnswers()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="ph ph-eye text-base"></i> الإجابات</button>
                             <button onclick="toggleColumns()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-theme-soft text-theme"><i class="ph ph-columns text-base"></i> عمودين</button>
                             <button onclick="saveCurrentQuestionsToBank()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200"><i class="ph ph-bookmark-simple text-base"></i> حفظ للبنك</button>
+                            <button onclick="clearAllWorksheetQuestions()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200" title="حذف جميع الأسئلة"><i class="ph ph-trash text-base"></i> مسح الكل</button>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5">
                             <button onclick="openShareModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-theme-soft text-theme border border-theme-soft"><i class="ph ph-qr-code"></i> مشاركة QR</button>
@@ -705,35 +719,74 @@
             const t = document.createElement('div');
             const colors = { success: 'bg-emerald-700', error: 'bg-rose-700', warning: 'bg-amber-600', info: 'bg-theme' };
             t.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
-            t.innerHTML = `<i class="ph ph-info text-lg"></i><span>${msg}</span>`;
+            t.innerHTML = `<i class="ph ph-info text-lg"></i><span>${escapeHtml(msg)}</span>`;
             c.appendChild(t);
-            setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 2800);
-        }
-        function toggleModal(id, show) {
-            const m = document.getElementById(id);
-            m.classList.toggle('hidden', !show);
-            m.classList.toggle('flex', show);
-        }
-        function switchTab(tab) {
-            ['analyze', 'exam', 'mindmap', 'bank', 'student'].forEach(t => {
-                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
-                const btn = document.getElementById(`tab-${t}`);
-                btn.className = (t === tab)
-                    ? 'nav-tab flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white dark:bg-[#3A222B] text-theme shadow-sm'
-                    : 'nav-tab flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300';
-            });
-            if (tab === 'mindmap') renderMindMap();
-            if (tab === 'bank') renderBank();
-            if (tab === 'student') renderStudentQuiz();
+            setTimeout(() => {
+                t.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => t.remove(), 300);
+            }, 3000);
         }
         function escapeHtml(str) {
-            return (str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+        function toggleModal(id, show) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.toggle('hidden', !show);
+            el.classList.toggle('flex', !!show);
+        }
+        function switchTab(tabName) {
+            const tabs = ['analyze', 'exam', 'mindmap', 'bank', 'student'];
+            tabs.forEach(name => {
+                const view = document.getElementById(`view-${name}`);
+                const btn = document.getElementById(`tab-${name}`);
+                if (view) view.classList.toggle('hidden', name !== tabName);
+                if (btn) {
+                    const active = name === tabName;
+                    btn.classList.toggle('bg-white', active);
+                    btn.classList.toggle('dark:bg-[#3A222B]', active);
+                    btn.classList.toggle('text-theme', active);
+                    btn.classList.toggle('shadow-sm', active);
+                    btn.classList.toggle('text-slate-600', !active);
+                    btn.classList.toggle('dark:text-slate-300', !active);
+                }
+            });
+            if (tabName === 'student') renderStudentQuiz();
+            if (tabName === 'mindmap') renderMindMap();
+            if (tabName === 'bank') renderBank();
+        }
+        // Decode HTML Entities (&lt; &gt; &amp; &nbsp; etc.)
+        function decodeHtmlEntities(str) {
+            if (!str) return '';
+            const txt = document.createElement('textarea');
+            txt.innerHTML = str.replace(/&nbsp;/gi, ' ');
+            return txt.value
+                .replace(/&\s*lt\s*;?/gi, '<')
+                .replace(/&\s*gt\s*;?/gi, '>')
+                .replace(/&\s*amp\s*;?/gi, '&');
+        }
+
+        // Check if a line is a page divider (e.g. --- صفحة 1 ---, صفحة 2, standalone page number)
+        function isPageMarker(line) {
+            const t = (line || '').trim();
+            if (!t) return true;
+            if (/^[-–—*=\s]*صفحة\s*\d+[-–—*=\s]*$/i.test(t)) return true;
+            if (/^[-–—*=\s]*page\s*\d+[-–—*=\s]*$/i.test(t)) return true;
+            if (/^\d{1,3}\s*(من|\/)\s*\d{1,3}$/.test(t)) return true;
+            if (/^\d{1,3}$/.test(t)) return true;
+            return false;
         }
 
         // Isolate English/Math tokens in LTR spans inside RTL Arabic
         function formatArabicWithMath(text) {
-            const escaped = escapeHtml(text);
-            return escaped.replace(/([A-Za-z][A-Za-z0-9\+\-\=\/\^\(\)\.\s]{0,18}[A-Za-z0-9]|\d+\s*\/\s*\d+)/g, match => {
+            const decoded = decodeHtmlEntities(text);
+            const escaped = escapeHtml(decoded);
+            return escaped.replace(/([A-Za-z][A-Za-z0-9\+\-\=\/\^\(\)\.\,\<\>\≤\≥\s]{0,22}[A-Za-z0-9\)]|\d+\s*\/\s*\d+)/g, match => {
                 const trimmed = match.trim();
                 if (!trimmed) return match;
                 return `<span dir="ltr" class="math-token">${trimmed}</span>`;
@@ -742,8 +795,9 @@
 
         // Smart Arabic PDF Text Cleaner
         function cleanPdfArabicText(raw) {
-            return (raw || '')
+            return decodeHtmlEntities(raw || '')
                 .replace(/[\u064B-\u065F\u0670\u200E\u200F\u202A-\u202E\uFEFF]/g, '') // remove broken diacritics & bidi artifacts
+                .replace(/[-–—]{2,}\s*صفحة\s*\d+\s*[-–—]{2,}/gi, ' ')
                 .replace(/[✓✔•▪■◆●]/g, ' ')
                 .replace(/\s{2,}/g, ' ')
                 .trim();
@@ -759,10 +813,10 @@
             const dyn = document.getElementById('dynamic-page-style');
             if (pendingPrintMode === 'mindmap') {
                 document.body.classList.add('print-mindmap-mode');
-                dyn.textContent = '@media print { @page { size: A4 landscape; margin: 8mm; } }';
+                dyn.textContent = '@media print { @page { size: A4 landscape; margin: 0; } body { padding: 8mm !important; } }';
             } else {
                 document.body.classList.remove('print-mindmap-mode');
-                dyn.textContent = '@media print { @page { size: A4 portrait; margin: 10mm; } }';
+                dyn.textContent = '@media print { @page { size: A4 portrait; margin: 0; } body { padding: 10mm !important; } }';
             }
             setTimeout(() => window.print(), 150);
         }
@@ -875,10 +929,11 @@
         function extractTopicsList() {
             const raw = document.getElementById('lesson-text').value.trim();
             if (!raw) return;
-            const lines = raw.split(/\n+/).map(cleanPdfArabicText).filter(l => l.length > 3);
+            const lines = raw.split(/\n+/).map(cleanPdfArabicText).filter(l => l.length > 3 && !isPageMarker(l));
             const candidates = lines
                 .filter(l => (l.includes(':') && l.split(':')[0].length < 45) || (l.length < 45 && !l.includes('؟')))
-                .map(l => l.split(':')[0].trim());
+                .map(l => l.split(':')[0].trim())
+                .filter(t => t.length > 2 && !isPageMarker(t));
             extractedTopics = [...new Set(candidates)].slice(0, 10);
             document.getElementById('analysis-topics-count').textContent = `${extractedTopics.length} موضوعات`;
             const list = document.getElementById('exam-topics-list');
@@ -895,29 +950,56 @@
             const scope = document.querySelector('input[name="exam-scope"]:checked')?.value || 'all';
             const selectedTopics = Array.from(document.querySelectorAll('.exam-topic-cb:checked')).map(cb => cb.value);
             const qTypeChoice = document.getElementById('exam-qtype-filter').value;
+            const maxLimit = parseInt(document.getElementById('max-questions-limit')?.value) || 10;
 
-            // Split cleanly by newlines or numbered markers, never grab giant intros
-            const chunks = raw.split(/\n+|(?=(?:\d+[\-\.\)]\s))/).map(cleanPdfArabicText).filter(Boolean);
-            const imperativeRegex = /^(أوجد|احسب|برهن|اختر|صل|ما قيمة|وضح|قارن|حدد|علل|فسر|اذكر|أكمل|ضع دائرة)/;
+            // Filter out page markers and solution-step fragments
+            const solutionStepRegex = /^(بتعويض|بالتبسيط|بالتحليل|أعوض|ألاحظ|إذن|ومنها|ومنه|الخطوة|أختار نقطة|أظلل منطقة|أتحقق|التحقق)/;
+            const questionStartRegex = /^(\d+[\-\.\)]\s+|أوجد|احسب|برهن|اختر|صل|ما قيمة|وضح|قارن|حدد|علل|فسر|اذكر|أكمل|ضع دائرة|أحل|أكتب|أصف|أثبت)/;
 
-            const realQuestions = chunks.filter(line => {
-                if (line.length < 10 || line.length > 320) return false;
-                const isQuestion = line.includes('؟') || line.includes('?') || /^(\d+[\-\.\)]|\(?\d+\)?)\s+/.test(line) || imperativeRegex.test(line);
-                if (!isQuestion) return false;
+            const rawLines = raw.split(/\n+/).map(cleanPdfArabicText).filter(l => l.length > 3 && !isPageMarker(l));
+
+            const groupedQuestions = [];
+            let currentQ = '';
+
+            for (const line of rawLines) {
+                // Skip standalone solution steps
+                if (solutionStepRegex.test(line)) continue;
+
+                const isNewQ = questionStartRegex.test(line);
+                const endsWithQMark = line.endsWith('؟') || line.endsWith('?');
+
+                if (isNewQ) {
+                    if (currentQ.length >= 12) groupedQuestions.push(currentQ.trim());
+                    currentQ = line;
+                } else if (currentQ && currentQ.length < 280) {
+                    currentQ += ' ' + line;
+                } else if (endsWithQMark && line.length >= 12 && line.length <= 320) {
+                    groupedQuestions.push(line);
+                }
+
+                if (currentQ && (endsWithQMark || currentQ.length >= 280)) {
+                    groupedQuestions.push(currentQ.trim());
+                    currentQ = '';
+                }
+            }
+            if (currentQ.length >= 12) groupedQuestions.push(currentQ.trim());
+
+            const filtered = groupedQuestions.filter(q => {
+                if (q.length < 12 || q.length > 360) return false;
                 if (scope === 'selected' && selectedTopics.length > 0) {
-                    return selectedTopics.some(t => line.includes(t));
+                    return selectedTopics.some(t => q.includes(t));
                 }
                 return true;
-            });
+            }).slice(0, maxLimit);
 
-            if (!realQuestions.length) {
-                showToast('لم يُعثر على أسئلة قصيرة واضحة. يمكنك الإضافة يدوياً.', 'warning');
+            if (!filtered.length) {
+                showToast('لم يُعثر على أسئلة واضحة. يمكنك الإضافة يدوياً.', 'warning');
                 switchTab('exam');
                 return;
             }
 
-            const added = realQuestions.map(q => {
-                const cleanQ = q.replace(/^(\d+[\-\.\)]|\(?\d+\)?)\s+/, '').trim();
+            const added = filtered.map(q => {
+                const cleanQ = decodeHtmlEntities(q).replace(/^(\d+[\-\.\)]|\(?\d+\)?)\s+/, '').trim();
                 const isTF = qTypeChoice === 'صح وخطأ' || cleanQ.startsWith('هل ');
                 return {
                     type: isTF ? 'صح وخطأ' : (qTypeChoice === 'مختلط' ? 'إنشائي/مقالي' : qTypeChoice),
@@ -931,7 +1013,7 @@
             currentWorksheet.questions.push(...added);
             renderWorksheet();
             switchTab('exam');
-            showToast(`تم استخراج ${added.length} سؤالاً بنجاح!`, 'success');
+            showToast(`تم استخراج ${added.length} سؤالاً (الحد الأقصى: ${maxLimit})!`, 'success');
         }
 
         // ==================== WORKSHEET & EXAM CONTROLS ====================
@@ -998,6 +1080,25 @@
             showToast('تم تقسيم السؤال إلى سؤالين.', 'success');
         }
 
+        function mergeWithNextQuestion(idx) {
+            if (idx >= currentWorksheet.questions.length - 1) return;
+            const q1 = currentWorksheet.questions[idx];
+            const q2 = currentWorksheet.questions[idx + 1];
+            q1.text = `${q1.text} ${q2.text}`.trim();
+            q1.marks = (parseFloat(q1.marks) || 0) + (parseFloat(q2.marks) || 0);
+            if (!q1.imageDataUrl && q2.imageDataUrl) q1.imageDataUrl = q2.imageDataUrl;
+            currentWorksheet.questions.splice(idx + 1, 1);
+            renderWorksheet();
+            showToast('تم دمج السؤالين معاً.', 'success');
+        }
+
+        function clearAllWorksheetQuestions() {
+            if (!currentWorksheet.questions.length) return;
+            currentWorksheet.questions = [];
+            renderWorksheet();
+            showToast('تم مسح جميع أسئلة الاختبار.', 'info');
+        }
+
         function editQuestionText(idx) {
             const q = currentWorksheet.questions[idx];
             if (!q) return;
@@ -1027,6 +1128,7 @@
                         </div>
                         <div class="flex items-center gap-1 shrink-0 no-print">
                             <button onclick="editQuestionText(${idx})" class="p-1 rounded-lg bg-theme-soft text-theme" title="تعديل النص"><i class="ph ph-pencil-simple text-sm"></i></button>
+                            ${idx < qs.length - 1 ? `<button onclick="mergeWithNextQuestion(${idx})" class="p-1 rounded-lg bg-theme-soft text-theme" title="دمج مع السؤال التالي"><i class="ph ph-arrows-in-line-vertical text-sm"></i></button>` : ''}
                             <button onclick="splitQuestion(${idx})" class="p-1 rounded-lg bg-theme-soft text-theme" title="تقسيم السؤال إلى سؤالين"><i class="ph ph-scissors text-sm"></i></button>
                             <label class="cursor-pointer bg-theme-soft rounded-lg p-1 text-theme" title="إرفاق صورة أو رسمة"><i class="ph ph-image text-sm"></i><input type="file" accept="image/*" class="hidden" onchange="attachQuestionImage(${idx}, event)"></label>
                             <div class="flex items-center gap-0.5 bg-theme-soft rounded-lg px-1.5 py-0.5 text-[11px] font-bold">
@@ -1066,23 +1168,27 @@
         function generateMindMapFromLesson() {
             const text = document.getElementById('lesson-text').value.trim();
             if (!text) return showToast('أدخل نص الدرس أولاً.', 'warning');
-            const lines = text.split(/\n+/).map(cleanPdfArabicText).filter(l => l.length > 3);
+            const lines = text.split(/\n+/).map(cleanPdfArabicText).filter(l => l.length > 3 && !isPageMarker(l));
+            if (!lines.length) return showToast('لا توجد عناوين أو مفاهيم حقيقية في النص (تم تجاهل فواصل الصفحات).', 'warning');
+
             const title = lines[0].split(':')[0].slice(0, 32);
             const branches = [];
             lines.slice(1).forEach(line => {
-                if (branches.length >= 6 || line.length > 90) return;
+                if (branches.length >= 6 || line.length > 100 || isPageMarker(line)) return;
                 if (line.includes(':')) {
                     const [lbl, rest] = line.split(':');
-                    branches.push({ label: lbl.trim().slice(0, 26), collapsed: false, children: rest?.trim() ? [{ label: rest.trim().slice(0, 42) }] : [] });
-                } else {
+                    const cleanLbl = lbl.trim().slice(0, 26);
+                    if (isPageMarker(cleanLbl)) return;
+                    branches.push({ label: cleanLbl, collapsed: false, children: rest?.trim() ? [{ label: rest.trim().slice(0, 44) }] : [] });
+                } else if (!line.endsWith('؟')) {
                     branches.push({ label: line.slice(0, 28), collapsed: false, children: [] });
                 }
             });
-            if (!branches.length) return showToast('النص قصير جداً لتكوين فروع.', 'warning');
+            if (!branches.length) return showToast('النص لا يحتوي على عناوين فرعية كافية لتكوين فروع.', 'warning');
             currentMindMap = { title, central: title, branches };
             switchTab('mindmap');
             renderMindMap();
-            showToast('تم توليد الخريطة الذهنية!', 'success');
+            showToast('تم توليد الخريطة الذهنية من المفاهيم الحقيقية!', 'success');
         }
         function toggleMindMapMono() {
             mindMapMono = !mindMapMono;
