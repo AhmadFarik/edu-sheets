@@ -111,11 +111,6 @@
             color: #F5E6EA;
         }
 
-        /* Vertical Math Fractions */
-        .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.92em; line-height: 1.1; direction: ltr; }
-        .frac .top { border-bottom: 1.5px solid currentColor; padding: 0 4px 1px; text-align: center; font-weight: 700; }
-        .frac .bottom { padding: 1px 4px 0; text-align: center; font-weight: 700; }
-
         /* Frames & Scrollbar */
         .worksheet-frame { border: 3px double var(--primary); position: relative; }
         .drop-zone-active { border-color: var(--primary) !important; background-color: var(--primary-soft) !important; }
@@ -712,7 +707,7 @@
         let currentTheme = PRESET_THEMES.burgundy;
         let currentPDF = null;
         let extractedTopics = [];
-        let bookIndex = []; // [{ title, startPage, endPage, source }]
+        let bookIndex = [];
         let showAnswers = false;
         let twoColumnMode = false;
         let mindMapMono = false;
@@ -755,10 +750,7 @@
         }
         function mixWhite(hex, ratio) {
             const { r, g, b } = hexToRgb(hex);
-            const mr = Math.round(r + (255 - r) * ratio);
-            const mg = Math.round(g + (255 - g) * ratio);
-            const mb = Math.round(b + (255 - b) * ratio);
-            return `rgb(${mr}, ${mg}, ${mb})`;
+            return `rgb(${Math.round(r + (255 - r) * ratio)}, ${Math.round(g + (255 - g) * ratio)}, ${Math.round(b + (255 - b) * ratio)})`;
         }
         function darken(hex, ratio) {
             const { r, g, b } = hexToRgb(hex);
@@ -773,9 +765,7 @@
             root.setProperty('--primary-border', t.border);
             root.setProperty('--primary-text', t.text);
             const picker = document.getElementById('custom-color-picker');
-            if (picker && /^#[0-9A-Fa-f]{6}$/.test(t.primary)) {
-                picker.value = t.primary;
-            }
+            if (picker && /^#[0-9A-Fa-f]{6}$/.test(t.primary)) picker.value = t.primary;
             renderMindMap(false);
         }
         function applyPresetTheme(name) {
@@ -786,20 +776,12 @@
         }
         function applyCustomColor(hex) {
             if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) return;
-            const t = {
-                primary: hex,
-                light: mixWhite(hex, 0.2),
-                soft: mixWhite(hex, 0.92),
-                border: mixWhite(hex, 0.72),
-                text: darken(hex, 0.65)
-            };
+            const t = { primary: hex, light: mixWhite(hex, 0.2), soft: mixWhite(hex, 0.92), border: mixWhite(hex, 0.72), text: darken(hex, 0.65) };
             applyThemeVars(t);
             localStorage.setItem('smart_teacher_color_theme', JSON.stringify(t));
         }
         function initThemeAndColors() {
-            if (localStorage.getItem('smart_teacher_dark') === '1') {
-                document.documentElement.classList.add('dark');
-            }
+            if (localStorage.getItem('smart_teacher_dark') === '1') document.documentElement.classList.add('dark');
             try {
                 const saved = localStorage.getItem('smart_teacher_color_theme');
                 if (saved) applyThemeVars(JSON.parse(saved));
@@ -819,18 +801,10 @@
             t.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
             t.innerHTML = `<i class="ph ph-info text-lg"></i><span>${escapeHtml(msg)}</span>`;
             c.appendChild(t);
-            setTimeout(() => {
-                t.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => t.remove(), 300);
-            }, 3000);
+            setTimeout(() => { t.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => t.remove(), 300); }, 3000);
         }
         function escapeHtml(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
         function toggleModal(id, show) {
             const el = document.getElementById(id);
@@ -839,8 +813,7 @@
             el.classList.toggle('flex', !!show);
         }
         function switchTab(tabName) {
-            const tabs = ['analyze', 'exam', 'mindmap', 'bank', 'student'];
-            tabs.forEach(name => {
+            ['analyze', 'exam', 'mindmap', 'bank', 'student'].forEach(name => {
                 const view = document.getElementById(`view-${name}`);
                 const btn = document.getElementById(`tab-${name}`);
                 if (view) view.classList.toggle('hidden', name !== tabName);
@@ -858,29 +831,17 @@
             if (tabName === 'mindmap') renderMindMap();
             if (tabName === 'bank') renderBank();
         }
-        // Decode HTML Entities (&lt; &gt; &amp; &nbsp; etc.)
         function decodeHtmlEntities(str) {
             if (!str) return '';
             const txt = document.createElement('textarea');
             txt.innerHTML = str.replace(/&nbsp;/gi, ' ');
-            return txt.value
-                .replace(/&\s*lt\s*;?/gi, '<')
-                .replace(/&\s*gt\s*;?/gi, '>')
-                .replace(/&\s*amp\s*;?/gi, '&');
+            return txt.value.replace(/&\s*lt\s*;?/gi, '<').replace(/&\s*gt\s*;?/gi, '>').replace(/&\s*amp\s*;?/gi, '&');
         }
-
-        // Check if a line is a page divider (e.g. --- صفحة 1 ---, صفحة 2, standalone page number)
         function isPageMarker(line) {
             const t = (line || '').trim();
             if (!t) return true;
-            if (/^[-–—*=\s]*صفحة\s*\d+[-–—*=\s]*$/i.test(t)) return true;
-            if (/^[-–—*=\s]*page\s*\d+[-–—*=\s]*$/i.test(t)) return true;
-            if (/^\d{1,3}\s*(من|\/)\s*\d{1,3}$/.test(t)) return true;
-            if (/^\d{1,3}$/.test(t)) return true;
-            return false;
+            return /^[-–—*=\s]*(صفحة|page)\s*\d+[-–—*=\s]*$/i.test(t) || /^\d{1,3}\s*(من|\/)\s*\d{1,3}$/.test(t) || /^\d{1,3}$/.test(t);
         }
-
-        // Isolate English/Math tokens in LTR spans inside RTL Arabic
         function formatArabicWithMath(text) {
             const decoded = decodeHtmlEntities(text);
             const placeholders = [];
@@ -893,16 +854,13 @@
                 return token;
             });
             let escaped = escapeHtml(tokenized);
-            placeholders.forEach((html, i) => {
-                escaped = escaped.replace(`@@MATH_${i}@@`, html);
-            });
+            placeholders.forEach((html, i) => { escaped = escaped.replace(`@@MATH_${i}@@`, html); });
             return escaped;
         }
-        // Smart Arabic PDF Text Cleaner (preserves line breaks and strips residual entities)
         function cleanPdfArabicText(raw) {
             return decodeHtmlEntities(raw || '')
                 .replace(/&(?:lt|gt|amp|quot|#39|nbsp);/gi, ' ')
-                .replace(/[\u064B-\u065F\u0670\u200E\u200F\u202A-\u202E\uFEFF]/g, '') // remove broken diacritics & bidi artifacts
+                .replace(/[\u064B-\u065F\u0670\u200E\u200F\u202A-\u202E\uFEFF]/g, '')
                 .replace(/[-–—]{2,}\s*صفحة\s*\d+\s*[-–—]{2,}/gi, '\n')
                 .replace(/[✓✔•▪■◆●]/g, ' ')
                 .split(/\r?\n/)
@@ -913,10 +871,7 @@
         }
 
         // ==================== CLEAN PRINT ====================
-        function triggerCleanPrint(mode) {
-            pendingPrintMode = mode;
-            toggleModal('print-tip-modal', true);
-        }
+        function triggerCleanPrint(mode) { pendingPrintMode = mode; toggleModal('print-tip-modal', true); }
         function proceedActualPrint() {
             toggleModal('print-tip-modal', false);
             const dyn = document.getElementById('dynamic-page-style');
@@ -945,9 +900,7 @@
                 updateWordCount();
                 showToast('تم قراءة الملف النصي!', 'success');
             } else if (name.endsWith('.pdf')) {
-                if (!window.pdfjsLib) {
-                    return showToast('مكتبة قراءة PDF غير متاحة حالياً. تأكد من الاتصال بالإنترنت.', 'error');
-                }
+                if (!window.pdfjsLib) return showToast('مكتبة قراءة PDF غير متاحة حالياً. تأكد من الاتصال بالإنترنت.', 'error');
                 try {
                     currentPDF = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
                     document.getElementById('pdf-file-name').textContent = file.name;
@@ -959,48 +912,38 @@
                     checkPdfWarning();
                     await detectBookIndexFromPDF(true);
                     await extractPDFPages();
-                } catch (err) {
-                    showToast('تعذّر قراءة ملف PDF.', 'error');
-                }
+                } catch (err) { showToast('تعذّر قراءة ملف PDF.', 'error'); }
             }
         }
-
         function updateWordCount() {
             const txt = (document.getElementById('lesson-text')?.value || '').trim();
-            const words = txt ? txt.split(/\s+/).length : 0;
             const badge = document.getElementById('word-count-badge');
-            if (badge) badge.textContent = `${words} كلمة`;
+            if (badge) badge.textContent = `${txt ? txt.split(/\s+/).length : 0} كلمة`;
         }
         function checkPdfWarning() {
             if (!currentPDF) return;
             const s = parseInt(document.getElementById('pdf-start-page')?.value, 10) || 1;
             const e = parseInt(document.getElementById('pdf-end-page')?.value, 10) || s;
-            const warn = document.getElementById('pdf-warning-alert');
-            if (warn) warn.classList.toggle('hidden', (e - s + 1) <= 5);
+            document.getElementById('pdf-warning-alert')?.classList.toggle('hidden', (e - s + 1) <= 5);
         }
         async function extractPDFPages() {
             if (!currentPDF) return;
             const s = parseInt(document.getElementById('pdf-start-page')?.value, 10) || 1;
             const e = parseInt(document.getElementById('pdf-end-page')?.value, 10) || s;
-            const text = await extractRangeTextFromPDF(s, e);
-            document.getElementById('lesson-text').value = text;
+            document.getElementById('lesson-text').value = await extractRangeTextFromPDF(s, e);
             updateWordCount();
             analyzeLesson();
             showToast(`تم استخراج الصفحات ${s}–${e}.`, 'success');
         }
-        function clearLessonText() {
-            document.getElementById('lesson-text').value = '';
-            updateWordCount();
-        }
+        function clearLessonText() { document.getElementById('lesson-text').value = ''; updateWordCount(); }
         function loadDemoLesson() {
-            const demo = [
+            document.getElementById('lesson-text').value = [
                 'الوحدة الخامسة: العلاقات في المثلثات',
                 'تشابه المثلثات: تتشابه مثلثان إذا تطابقت زاويتان AA أو تناسبت الأضلاع SSS أو SAS.',
                 'تطابق المثلثات: حالات HL و ASA و AAS.',
                 'أوجد طول الضلع المجهول في مثلث قائم الزاوية ضلعاه 6 و 8؟',
                 'علل: لماذا يُعدّ المثلث الشكل الهندسي الأكثر ثباتاً في المنشآت؟'
             ].join('\n');
-            document.getElementById('lesson-text').value = demo;
             updateWordCount();
             analyzeLesson();
             showToast('تم تحميل النموذج التجريبي.', 'success');
@@ -1011,16 +954,11 @@
             extractedTopics = Array.from(new Set(lines.map(l => l.split(':')[0].trim()))).slice(0, 12);
             const box = document.getElementById('exam-topics-list');
             if (!box) return;
-            if (!extractedTopics.length) {
-                box.innerHTML = '<p class="text-slate-500 text-center py-2">لا توجد مواضيع مستخرجة بعد.</p>';
-                return;
-            }
-            box.innerHTML = extractedTopics.map((t, i) => `
+            box.innerHTML = extractedTopics.length ? extractedTopics.map((t, i) => `
                 <label class="flex items-center gap-2 p-1.5 rounded-lg bg-theme-soft/50 cursor-pointer">
                     <input type="checkbox" class="exam-topic-cb accent-[var(--primary)]" value="${escapeHtml(t)}" checked>
                     <span class="truncate font-semibold">${i + 1}. ${escapeHtml(t)}</span>
-                </label>
-            `).join('');
+                </label>`).join('') : '<p class="text-slate-500 text-center py-2">لا توجد مواضيع مستخرجة بعد.</p>';
         }
         function analyzeLesson() {
             const raw = (document.getElementById('lesson-text')?.value || '').trim();
@@ -1034,8 +972,7 @@
             document.getElementById('analysis-topics-count').textContent = `${extractedTopics.length} موضوع`;
             document.getElementById('analysis-content').innerHTML = `
                 <div class="space-y-2"><h4 class="font-extrabold text-theme-deep">الأفكار الرئيسية:</h4><ul class="list-disc pr-5 space-y-1 text-xs">${ideas.map(i => `<li>${formatArabicWithMath(i)}</li>`).join('')}</ul></div>
-                <div class="space-y-2"><h4 class="font-extrabold text-theme-deep">المفاهيم والمصطلحات:</h4><div class="flex flex-wrap gap-1.5">${(concepts.length ? concepts : extractedTopics.slice(0, 5)).map(c => `<span class="px-2.5 py-1 rounded-full bg-theme-soft text-theme text-xs font-bold">${escapeHtml(c)}</span>`).join('')}</div></div>
-            `;
+                <div class="space-y-2"><h4 class="font-extrabold text-theme-deep">المفاهيم والمصطلحات:</h4><div class="flex flex-wrap gap-1.5">${(concepts.length ? concepts : extractedTopics.slice(0, 5)).map(c => `<span class="px-2.5 py-1 rounded-full bg-theme-soft text-theme text-xs font-bold">${escapeHtml(c)}</span>`).join('')}</div></div>`;
         }
 
         // ==================== BOOK INDEX (TOC) & TOPIC WORKSHEETS ====================
@@ -1045,12 +982,9 @@
             const willShow = box.classList.contains('hidden');
             box.classList.toggle('hidden', !willShow);
             if (willShow && bookIndex.length) {
-                document.getElementById('toc-manual-input').value = bookIndex
-                    .map(e => `${e.title} | ${e.startPage} - ${e.endPage || e.startPage}`)
-                    .join('\n');
+                document.getElementById('toc-manual-input').value = bookIndex.map(e => `${e.title} | ${e.startPage} - ${e.endPage || e.startPage}`).join('\n');
             }
         }
-
         function saveManualBookIndex() {
             const raw = (document.getElementById('toc-manual-input')?.value || '').trim();
             if (!raw) return showToast('أدخل سطراً واحداً على الأقل في الفهرس.', 'warning');
@@ -1073,304 +1007,161 @@
             document.getElementById('toc-editor-box').classList.add('hidden');
             showToast(`تم اعتماد ${bookIndex.length} عنواناً في الفهرس.`, 'success');
         }
-
         function flattenPdfOutline(items, pdfNumPages, acc = []) {
             if (!Array.isArray(items)) return acc;
             for (const item of items) {
                 const title = cleanPdfArabicText(item.title || '');
-                let pageNum = null;
                 if (typeof item.dest === 'string') {
-                    if (title && !isPageMarker(title)) {
-                        acc.push({ title, destName: item.dest, source: 'outline' });
-                    }
-                    if (Array.isArray(item.items)) flattenPdfOutline(item.items, pdfNumPages, acc);
-                    continue;
+                    if (title && !isPageMarker(title)) acc.push({ title, destName: item.dest, source: 'outline' });
                 } else if (Array.isArray(item.dest) && currentPDF?.getPageIndex) {
-                    acc.push({ title, destRef: item.dest[0], source: 'outline' });
-                    if (Array.isArray(item.items)) flattenPdfOutline(item.items, pdfNumPages, acc);
-                    continue;
-                }
-                if (title && !isPageMarker(title)) {
-                    acc.push({ title, startPage: pageNum || 1, endPage: pdfNumPages || 1, source: 'outline' });
+                    if (title && !isPageMarker(title)) acc.push({ title, destRef: item.dest[0], source: 'outline' });
+                } else if (title && !isPageMarker(title)) {
+                    acc.push({ title, startPage: 1, endPage: pdfNumPages || 1, source: 'outline' });
                 }
                 if (Array.isArray(item.items)) flattenPdfOutline(item.items, pdfNumPages, acc);
             }
             return acc;
         }
-
         async function detectBookIndexFromPDF(silent = false) {
-            if (!currentPDF) {
-                if (!silent) toggleTocEditor();
-                return;
-            }
+            if (!currentPDF) { if (!silent) toggleTocEditor(); return; }
             try {
                 const entries = [];
                 if (typeof currentPDF.getOutline === 'function') {
                     const outline = await currentPDF.getOutline();
                     if (Array.isArray(outline) && outline.length) {
                         const rawOutline = flattenPdfOutline(outline, currentPDF.numPages, []);
-                        for (let i = 0; i < rawOutline.length; i++) {
-                            const node = rawOutline[i];
-                            let startPage = node.startPage || 1;
-                            let destRef = node.destRef || null;
+                        for (const node of rawOutline) {
+                            let startPage = node.startPage || 1, destRef = node.destRef || null;
                             if (!destRef && node.destName && typeof currentPDF.getDestination === 'function') {
-                                try {
-                                    const resolved = await currentPDF.getDestination(node.destName);
-                                    if (Array.isArray(resolved)) destRef = resolved[0];
-                                } catch (e) {}
+                                try { const r = await currentPDF.getDestination(node.destName); if (Array.isArray(r)) destRef = r[0]; } catch (e) {}
                             }
                             if (destRef && typeof currentPDF.getPageIndex === 'function') {
-                                try {
-                                    const idx = await currentPDF.getPageIndex(destRef);
-                                    startPage = idx + 1;
-                                } catch (e) {}
+                                try { startPage = (await currentPDF.getPageIndex(destRef)) + 1; } catch (e) {}
                             }
                             entries.push({ title: node.title, startPage, endPage: currentPDF.numPages, source: 'outline' });
                         }
                         for (let i = 0; i < entries.length; i++) {
                             const nextStart = entries[i + 1]?.startPage;
-                            if (nextStart && nextStart >= entries[i].startPage) {
-                                entries[i].endPage = Math.max(entries[i].startPage, nextStart - 1);
-                            }
+                            if (nextStart && nextStart >= entries[i].startPage) entries[i].endPage = Math.max(entries[i].startPage, nextStart - 1);
                         }
                     }
                 }
-
-                // Fallback: scan first 6 pages for TOC-like lines with page numbers
                 if (!entries.length) {
                     const scanLimit = Math.min(6, currentPDF.numPages);
                     for (let p = 1; p <= scanLimit; p++) {
                         const page = await currentPDF.getPage(p);
                         const content = await page.getTextContent();
-                        const lines = [];
-                        let buf = '';
-                        for (const it of content.items) {
-                            buf += (buf ? ' ' : '') + it.str;
-                            if (it.hasEOL) { lines.push(buf); buf = ''; }
-                        }
+                        const lines = []; let buf = '';
+                        for (const it of content.items) { buf += (buf ? ' ' : '') + it.str; if (it.hasEOL) { lines.push(buf); buf = ''; } }
                         if (buf) lines.push(buf);
                         for (const rawLine of lines) {
                             const clean = cleanPdfArabicText(rawLine);
                             const m = clean.match(/^(.{4,70}?)\s*(?:\.{2,}|…+|\s+)\s*(\d{1,3})$/);
-                            if (m && !isPageMarker(m[1])) {
-                                const sp = Math.min(currentPDF.numPages, Math.max(1, parseInt(m[2], 10)));
-                                entries.push({ title: m[1].trim(), startPage: sp, endPage: currentPDF.numPages, source: 'toc-scan' });
-                            }
+                            if (m && !isPageMarker(m[1])) entries.push({ title: m[1].trim(), startPage: Math.min(currentPDF.numPages, Math.max(1, parseInt(m[2], 10))), endPage: currentPDF.numPages, source: 'toc-scan' });
                         }
                     }
-                    // Deduplicate & compute ranges
-                    const unique = [];
-                    const seen = new Set();
-                    for (const e of entries) {
-                        const key = e.title.toLowerCase();
-                        if (!seen.has(key)) { seen.add(key); unique.push(e); }
-                    }
+                    const unique = [], seen = new Set();
+                    for (const e of entries) { const k = e.title.toLowerCase(); if (!seen.has(k)) { seen.add(k); unique.push(e); } }
                     entries.length = 0;
                     for (let i = 0; i < unique.length; i++) {
-                        const cur = unique[i];
-                        const next = unique[i + 1];
+                        const cur = unique[i], next = unique[i + 1];
                         cur.endPage = (next && next.startPage >= cur.startPage) ? Math.max(cur.startPage, next.startPage - 1) : Math.min(currentPDF.numPages, cur.startPage + 4);
                         entries.push(cur);
                     }
                 }
-
                 if (entries.length) {
                     bookIndex = entries.slice(0, 30);
                     renderBookIndexUI();
                     if (!silent) showToast(`تم اكتشاف ${bookIndex.length} عنواناً من فهرس الكتاب.`, 'success');
-                } else if (!silent) {
-                    toggleTocEditor();
-                    showToast('لم يُعثر على فهرس تلقائي؛ يمكنك إدخاله يدوياً.', 'info');
-                }
-            } catch (err) {
-                if (!silent) showToast('تعذّر قراءة فهرس الكتاب.', 'warning');
-            }
+                } else if (!silent) { toggleTocEditor(); showToast('لم يُعثر على فهرس تلقائي؛ يمكنك إدخاله يدوياً.', 'info'); }
+            } catch (err) { if (!silent) showToast('تعذّر قراءة فهرس الكتاب.', 'warning'); }
         }
-
         function renderBookIndexUI() {
-            const status = document.getElementById('toc-status-badge');
-            const list = document.getElementById('toc-entries-list');
-            const select = document.getElementById('toc-topic-select');
+            const status = document.getElementById('toc-status-badge'), list = document.getElementById('toc-entries-list'), select = document.getElementById('toc-topic-select');
             if (!status || !list || !select) return;
-
-            if (!bookIndex.length) {
-                status.textContent = 'لم يتم تحميل فهرس بعد — ارفع PDF أو أدخل الفهرس يدوياً.';
-                list.innerHTML = '';
-                select.innerHTML = '<option value="">اختر موضوعاً من الفهرس...</option>';
-                return;
-            }
-
+            if (!bookIndex.length) { status.textContent = 'لم يتم تحميل فهرس بعد — ارفع PDF أو أدخل الفهرس يدوياً.'; list.innerHTML = ''; select.innerHTML = '<option value="">اختر موضوعاً من الفهرس...</option>'; return; }
             status.textContent = `الفهرس المعتمد: ${bookIndex.length} موضوعاً/عنواناً`;
-            select.innerHTML = '<option value="">اختر موضوعاً من الفهرس...</option>' + bookIndex.map((e, idx) =>
-                `<option value="${idx}">${escapeHtml(e.title)} (ص ${e.startPage}–${e.endPage})</option>`
-            ).join('');
-
+            select.innerHTML = '<option value="">اختر موضوعاً من الفهرس...</option>' + bookIndex.map((e, idx) => `<option value="${idx}">${escapeHtml(e.title)} (ص ${e.startPage}–${e.endPage})</option>`).join('');
             list.innerHTML = bookIndex.map((e, idx) => `
                 <div class="flex items-center justify-between gap-2 p-2 rounded-xl border border-theme-soft bg-theme-soft/40">
-                    <button onclick="previewBookIndexTopic(${idx})" class="text-right flex-1 truncate font-bold hover:text-theme" title="معاينة صفحات الدرس">
-                        ${escapeHtml(e.title)}
-                    </button>
+                    <button onclick="previewBookIndexTopic(${idx})" class="text-right flex-1 truncate font-bold hover:text-theme" title="معاينة صفحات الدرس">${escapeHtml(e.title)}</button>
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white dark:bg-[#1A1114] text-theme border border-theme-soft shrink-0">ص ${e.startPage}–${e.endPage}</span>
                     <div class="flex items-center gap-1 shrink-0">
                         <button onclick="generateWorksheetForTopicIndex(${idx}, 'worksheet')" class="text-[10px] font-bold btn-theme px-1.5 py-1 rounded-lg" title="ورقة عمل">ورقة</button>
                         <button onclick="generateWorksheetForTopicIndex(${idx}, 'quiz')" class="text-[10px] font-bold bg-theme-soft text-theme border border-theme-soft px-1.5 py-1 rounded-lg" title="اختبار قصير">اختبار</button>
                         <button onclick="generateWorksheetForTopicIndex(${idx}, 'exit_ticket')" class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-1 rounded-lg" title="بطاقة خروج">خروج</button>
                     </div>
-                </div>
-            `).join('');
+                </div>`).join('');
         }
         function generateForSelectedTopic(mode = 'worksheet') {
-            const select = document.getElementById('toc-topic-select');
-            const idx = parseInt(select?.value, 10);
-            if (Number.isNaN(idx) || !bookIndex[idx]) {
-                return showToast('اختر درساً أو موضوعاً من الفهرس أولاً.', 'warning');
-            }
+            const idx = parseInt(document.getElementById('toc-topic-select')?.value, 10);
+            if (Number.isNaN(idx) || !bookIndex[idx]) return showToast('اختر درساً أو موضوعاً من الفهرس أولاً.', 'warning');
             generateWorksheetForTopicIndex(idx, mode);
         }
-
-        function generateWorksheetForSelectedTopic() {
-            generateForSelectedTopic('worksheet');
-        }
-
         async function generateWorksheetForTopicIndex(idx, mode = 'worksheet') {
             const entry = bookIndex[idx];
             if (!entry) return;
-
-            let topicText = '';
-            if (currentPDF) {
-                topicText = await extractRangeTextFromPDF(entry.startPage, entry.endPage);
-            }
+            let topicText = currentPDF ? await extractRangeTextFromPDF(entry.startPage, entry.endPage) : '';
             if (!topicText) {
                 const raw = document.getElementById('lesson-text').value.trim();
                 if (!raw) return showToast('ارفع الكتاب أو الصق نص الدرس أولاً.', 'warning');
                 const matchingLines = raw.split(/\r?\n+/).filter(l => l.includes(entry.title.split(':')[0].trim()));
                 topicText = matchingLines.length ? matchingLines.join('\n') : raw;
             }
-
             document.getElementById('lesson-text').value = topicText;
             updateWordCount();
-
             const modeMeta = {
                 worksheet: { prefix: 'ورقة عمل', time: '45 دقيقة', maxQ: 8, totalMarks: null },
                 quiz: { prefix: 'اختبار قصير', time: '15 دقيقة', maxQ: 5, totalMarks: 10 },
                 exit_ticket: { prefix: 'بطاقة خروج', time: '5 دقائق', maxQ: 2, totalMarks: 5 }
             }[mode] || { prefix: 'ورقة عمل', time: '45 دقيقة', maxQ: 8, totalMarks: null };
 
-            const examNameInput = document.getElementById('exam-name');
-            if (examNameInput) {
-                examNameInput.value = `${modeMeta.prefix}: ${entry.title}`;
-            }
-            const examTimeInput = document.getElementById('exam-time');
-            if (examTimeInput) {
-                examTimeInput.value = modeMeta.time;
-            }
+            document.getElementById('exam-name').value = `${modeMeta.prefix}: ${entry.title}`;
+            document.getElementById('exam-time').value = modeMeta.time;
             syncExamHeader();
 
-            // Replace current questions with focused questions for the selected lesson & mode
             currentWorksheet.questions = [];
             const lines = topicText.split(/\r?\n+/).map(cleanPdfArabicText).filter(l => l.length > 5 && !isPageMarker(l));
-            const maxLimit = modeMeta.maxQ;
-
             const questionStartRegex = /^(\(?\d+[\-\.\)\s]+|أوجد|أجد|احسب|أمثل|برهن|اختر|أختار|صل|ما قيمة|وضح|قارن|حدد|علل|فسر|اذكر|أكمل|ضع دائرة|أحل|أكتب|أصف|أثبت)/;
             const solutionStepRegex = /^(بتعويض|بالتبسيط|بالتحليل|أعوض|ألاحظ|إذن|ومنها|ومنه|الخطوة|أختار نقطة|أظلل منطقة|أتحقق|التحقق)/;
-
-            const extracted = lines
-                .filter(l => !solutionStepRegex.test(l) && (questionStartRegex.test(l) || l.endsWith('؟') || l.endsWith('?')))
+            const extracted = lines.filter(l => !solutionStepRegex.test(l) && (questionStartRegex.test(l) || l.endsWith('؟') || l.endsWith('?')))
                 .map(l => decodeHtmlEntities(l).replace(/^(\d+[\-\.\)]|\(?\d+\)?)\s+/, '').trim())
-                .filter(l => l.length >= 10 && l.length <= 360)
-                .slice(0, maxLimit);
+                .filter(l => l.length >= 10 && l.length <= 360).slice(0, modeMeta.maxQ);
 
             if (mode === 'exit_ticket') {
-                const concept = lines.find(l => l.length >= 15 && l.length <= 140) || entry.title;
                 currentWorksheet.questions = [
-                    {
-                        type: 'إنشائي/مقالي',
-                        text: extracted[0] || `اكتب أهم فكرة أو قاعدة تعلمتها اليوم من درس «${entry.title}».`,
-                        options: [],
-                        correctAnswer: '',
-                        marks: 3,
-                        bloom: 'فهم'
-                    },
-                    {
-                        type: 'إنشائي/مقالي',
-                        text: extracted[1] || `اذكر سؤالاً واحداً أو مثالاً ما زال يحتاج إلى توضيح في درس «${entry.title}» (تأمل سريع).`,
-                        options: [],
-                        correctAnswer: '',
-                        marks: 2,
-                        bloom: 'تقييم' in {} ? 'تقييم' : 'تحليل'
-                    }
+                    { type: 'إنشائي/مقالي', text: extracted[0] || `اكتب أهم فكرة أو قاعدة تعلمتها اليوم من درس «${entry.title}».`, options: [], correctAnswer: '', marks: 3, bloom: 'فهم' },
+                    { type: 'إنشائي/مقالي', text: extracted[1] || `اذكر سؤالاً واحداً أو مثالاً ما زال يحتاج إلى توضيح في درس «${entry.title}» (تأمل سريع).`, options: [], correctAnswer: '', marks: 2, bloom: 'تحليل' }
                 ];
             } else if (extracted.length) {
-                currentWorksheet.questions = extracted.map(text => ({
-                    type: 'إنشائي/مقالي',
-                    text,
-                    options: [],
-                    correctAnswer: '',
-                    marks: 2,
-                    bloom: mode === 'quiz' ? 'تطبيق' : 'فهم'
-                }));
+                currentWorksheet.questions = extracted.map(text => ({ type: 'إنشائي/مقالي', text, options: [], correctAnswer: '', marks: 2, bloom: mode === 'quiz' ? 'تطبيق' : 'فهم' }));
             } else {
                 const concepts = lines.filter(l => l.length >= 15 && l.length <= 160).slice(0, 3);
                 currentWorksheet.questions = [
-                    {
-                        type: 'إنشائي/مقالي',
-                        text: `لخّص الفكرة الرئيسة لدرس «${entry.title}» من واقع الكتاب.`,
-                        options: [],
-                        correctAnswer: concepts[0] || '',
-                        marks: 3,
-                        bloom: 'فهم'
-                    },
-                    {
-                        type: 'أكمل الفراغ',
-                        text: `اذكر أهم مفهومين أو قاعدتين وردتا في درس «${entry.title}»: 1- ........... 2- ...........`,
-                        options: [],
-                        correctAnswer: concepts[1] || '',
-                        marks: 3,
-                        bloom: 'تذكر'
-                    },
-                    {
-                        type: 'صح وخطأ',
-                        text: `يرتبط درس «${entry.title}» (صفحات ${entry.startPage}–${entry.endPage}) بتطبيقات عملية في الحياة.`,
-                        options: ['صح', 'خطأ'],
-                        correctAnswer: '',
-                        marks: 2,
-                        bloom: 'تطبيق'
-                    }
+                    { type: 'إنشائي/مقالي', text: `لخّص الفكرة الرئيسة لدرس «${entry.title}» من واقع الكتاب.`, options: [], correctAnswer: concepts[0] || '', marks: 3, bloom: 'فهم' },
+                    { type: 'أكمل الفراغ', text: `اذكر أهم مفهومين أو قاعدتين وردتا في درس «${entry.title}»: 1- ........... 2- ...........`, options: [], correctAnswer: concepts[1] || '', marks: 3, bloom: 'تذكر' },
+                    { type: 'صح وخطأ', text: `يرتبط درس «${entry.title}» (صفحات ${entry.startPage}–${entry.endPage}) بتطبيقات عملية في الحياة.`, options: ['صح', 'خطأ'], correctAnswer: '', marks: 2, bloom: 'تطبيق' }
                 ];
             }
-
-            if (modeMeta.totalMarks && currentWorksheet.questions.length) {
-                distributeMarksEvenly(modeMeta.totalMarks);
-            } else {
-                renderWorksheet();
-            }
+            if (modeMeta.totalMarks && currentWorksheet.questions.length) distributeMarksEvenly(modeMeta.totalMarks);
+            else renderWorksheet();
             switchTab('exam');
             showToast(`تم تجهيز ${modeMeta.prefix} لدرس: ${entry.title}`, 'success');
         }
-
         async function extractRangeTextFromPDF(startPage, endPage) {
             if (!currentPDF) return '';
-            const s = Math.max(1, parseInt(startPage, 10) || 1);
-            const e = Math.min(currentPDF.numPages, Math.max(s, parseInt(endPage, 10) || s));
+            const s = Math.max(1, parseInt(startPage, 10) || 1), e = Math.min(currentPDF.numPages, Math.max(s, parseInt(endPage, 10) || s));
             let text = '';
             for (let p = s; p <= e; p++) {
                 const page = await currentPDF.getPage(p);
                 const content = await page.getTextContent();
-                const pageLines = [];
-                let lineBuf = '';
-                for (const it of content.items) {
-                    lineBuf += (lineBuf ? ' ' : '') + it.str;
-                    if (it.hasEOL) {
-                        pageLines.push(lineBuf);
-                        lineBuf = '';
-                    }
-                }
+                const pageLines = []; let lineBuf = '';
+                for (const it of content.items) { lineBuf += (lineBuf ? ' ' : '') + it.str; if (it.hasEOL) { pageLines.push(lineBuf); lineBuf = ''; } }
                 if (lineBuf) pageLines.push(lineBuf);
                 text += `\n${pageLines.join('\n')}\n`;
             }
             return cleanPdfArabicText(text);
         }
-
         async function previewBookIndexTopic(idx) {
             const entry = bookIndex[idx];
             if (!entry) return;
@@ -1378,105 +1169,48 @@
                 document.getElementById('pdf-start-page').value = entry.startPage;
                 document.getElementById('pdf-end-page').value = entry.endPage;
                 const rangeText = await extractRangeTextFromPDF(entry.startPage, entry.endPage);
-                if (rangeText) {
-                    document.getElementById('lesson-text').value = rangeText;
-                    updateWordCount();
-                    analyzeLesson();
-                    showToast(`تم عرض صفحات الموضوع: ${entry.title}`, 'success');
-                    return;
-                }
+                if (rangeText) { document.getElementById('lesson-text').value = rangeText; updateWordCount(); analyzeLesson(); showToast(`تم عرض صفحات الموضوع: ${entry.title}`, 'success'); return; }
             }
             showToast(`الموضوع: ${entry.title} (صفحات ${entry.startPage}–${entry.endPage})`, 'info');
         }
 
-        // ==================== SMART QUESTION EXTRACTOR (FIXED) ====================
+        // ==================== SMART QUESTION EXTRACTOR ====================
         function extractVerbatimQuestions() {
             const raw = document.getElementById('lesson-text').value.trim();
             if (!raw) return showToast('أدخل نص الدرس أولاً.', 'warning');
-
             const scope = document.querySelector('input[name="exam-scope"]:checked')?.value || 'all';
             const selectedTopics = Array.from(document.querySelectorAll('.exam-topic-cb:checked')).map(cb => cb.value);
             const qTypeChoice = document.getElementById('exam-qtype-filter').value;
             const maxLimit = parseInt(document.getElementById('max-questions-limit')?.value) || 10;
-
-            // Filter out page markers and solution-step fragments
             const solutionStepRegex = /^(بتعويض|بالتبسيط|بالتحليل|أعوض|ألاحظ|إذن|ومنها|ومنه|الخطوة|أختار نقطة|أظلل منطقة|أتحقق|التحقق)/;
             const questionStartRegex = /^(\(?\d+[\-\.\)\s]+|أوجد|أجد|احسب|أمثل|برهن|اختر|أختار|صل|ما قيمة|وضح|قارن|حدد|علل|فسر|اذكر|أكمل|ضع دائرة|أحل|أكتب|أصف|أثبت)/;
 
-            const rawLines = raw
-                .split(/\r?\n+/)
-                .map(cleanPdfArabicText)
-                .filter(l => l.length > 3 && !isPageMarker(l));
-
-            const groupedQuestions = [];
-            let currentQ = '';
-
+            const rawLines = raw.split(/\r?\n+/).map(cleanPdfArabicText).filter(l => l.length > 3 && !isPageMarker(l));
+            const groupedQuestions = []; let currentQ = '';
             for (const line of rawLines) {
-                // Skip standalone solution steps
                 if (solutionStepRegex.test(line)) continue;
-
-                const isNewQ = questionStartRegex.test(line);
-                const endsWithQMark = line.endsWith('؟') || line.endsWith('?');
-
-                if (isNewQ) {
-                    if (currentQ.length >= 10) groupedQuestions.push(currentQ.trim());
-                    currentQ = line;
-                } else if (currentQ && currentQ.length < 340) {
-                    currentQ += ' ' + line;
-                } else if (endsWithQMark && line.length >= 10 && line.length <= 420) {
-                    groupedQuestions.push(line);
-                }
-
-                if (currentQ && (endsWithQMark || currentQ.length >= 340)) {
-                    groupedQuestions.push(currentQ.trim());
-                    currentQ = '';
-                }
+                const isNewQ = questionStartRegex.test(line), endsWithQMark = line.endsWith('؟') || line.endsWith('?');
+                if (isNewQ) { if (currentQ.length >= 10) groupedQuestions.push(currentQ.trim()); currentQ = line; }
+                else if (currentQ && currentQ.length < 340) currentQ += ' ' + line;
+                else if (endsWithQMark && line.length >= 10 && line.length <= 420) groupedQuestions.push(line);
+                if (currentQ && (endsWithQMark || currentQ.length >= 340)) { groupedQuestions.push(currentQ.trim()); currentQ = ''; }
             }
             if (currentQ.length >= 10) groupedQuestions.push(currentQ.trim());
 
-            let filtered = groupedQuestions.filter(q => {
-                if (q.length < 10 || q.length > 460) return false;
-                if (scope === 'selected' && selectedTopics.length > 0) {
-                    return selectedTopics.some(t => q.includes(t));
-                }
-                return true;
-            });
-
-            // Smart fallback when strict patterns match nothing (e.g., dense PDF text)
+            let filtered = groupedQuestions.filter(q => q.length >= 10 && q.length <= 460 && (scope !== 'selected' || !selectedTopics.length || selectedTopics.some(t => q.includes(t))));
             if (!filtered.length) {
-                const fallbackSegments = raw
-                    .replace(/\s+/g, ' ')
-                    .split(/(?<=[؟?.!:])\s+|(?=\s+\d+[\-\.\)]\s+)/)
-                    .map(s => cleanPdfArabicText(s))
-                    .filter(s => s.length >= 15 && s.length <= 420 && !isPageMarker(s) && !solutionStepRegex.test(s));
-                filtered = fallbackSegments.filter(q => {
-                    if (scope === 'selected' && selectedTopics.length > 0) {
-                        return selectedTopics.some(t => q.includes(t));
-                    }
-                    return true;
-                });
+                filtered = raw.replace(/\s+/g, ' ').split(/(?<=[؟?.!:])\s+|(?=\s+\d+[\-\.\)]\s+)/).map(cleanPdfArabicText)
+                    .filter(s => s.length >= 15 && s.length <= 420 && !isPageMarker(s) && !solutionStepRegex.test(s))
+                    .filter(q => scope !== 'selected' || !selectedTopics.length || selectedTopics.some(t => q.includes(t)));
             }
-
             filtered = filtered.slice(0, maxLimit);
-
-            if (!filtered.length) {
-                showToast('لم يُعثر على أسئلة واضحة. يمكنك الإضافة يدوياً.', 'warning');
-                switchTab('exam');
-                return;
-            }
+            if (!filtered.length) { showToast('لم يُعثر على أسئلة واضحة. يمكنك الإضافة يدوياً.', 'warning'); switchTab('exam'); return; }
 
             const added = filtered.map(q => {
                 const cleanQ = decodeHtmlEntities(q).replace(/^(\d+[\-\.\)]|\(?\d+\)?)\s+/, '').trim();
                 const isTF = qTypeChoice === 'صح وخطأ' || cleanQ.startsWith('هل ');
-                return {
-                    type: isTF ? 'صح وخطأ' : (qTypeChoice === 'مختلط' ? 'إنشائي/مقالي' : qTypeChoice),
-                    text: cleanQ,
-                    options: isTF ? ['صح', 'خطأ'] : [],
-                    correctAnswer: '',
-                    marks: 2
-                };
+                return { type: isTF ? 'صح وخطأ' : (qTypeChoice === 'مختلط' ? 'إنشائي/مقالي' : qTypeChoice), text: cleanQ, options: isTF ? ['صح', 'خطأ'] : [], correctAnswer: '', marks: 2 };
             });
-
             currentWorksheet.questions.push(...added);
             renderWorksheet();
             switchTab('exam');
@@ -1498,20 +1232,14 @@
             document.getElementById('mm-hdr-date').textContent = document.getElementById('exam-date').value;
             currentWorksheet.title = document.getElementById('exam-name').value;
         }
-
         function distributeMarksEvenly(total) {
             const count = currentWorksheet.questions.length;
             if (!count) return showToast('أضف أسئلة أولاً لتوزيع الدرجات.', 'warning');
-            const units = total * 2;
-            const base = Math.floor(units / count);
-            const extra = units % count;
-            currentWorksheet.questions.forEach((q, i) => {
-                q.marks = (base + (i < extra ? 1 : 0)) / 2;
-            });
+            const units = total * 2, base = Math.floor(units / count), extra = units % count;
+            currentWorksheet.questions.forEach((q, i) => { q.marks = (base + (i < extra ? 1 : 0)) / 2; });
             renderWorksheet();
             showToast(`تم توزيع ${total} علامة بدقة على ${count} أسئلة.`, 'success');
         }
-
         function openAddQuestionModal() {
             document.getElementById('mq-text').value = '';
             document.getElementById('mq-options').value = '';
@@ -1519,49 +1247,35 @@
             toggleManualOptionsUI();
             toggleModal('add-q-modal', true);
         }
-        function toggleManualOptionsUI() {
-            document.getElementById('mq-options-box').classList.toggle('hidden', document.getElementById('mq-type').value !== 'ضع دائرة');
-        }
+        function toggleManualOptionsUI() { document.getElementById('mq-options-box').classList.toggle('hidden', document.getElementById('mq-type').value !== 'ضع دائرة'); }
         function saveManualQuestion() {
-            const type = document.getElementById('mq-type').value;
-            const marks = Math.max(0.5, parseFloat(document.getElementById('mq-marks').value) || 2);
+            const type = document.getElementById('mq-type').value, marks = Math.max(0.5, parseFloat(document.getElementById('mq-marks').value) || 2);
             const text = document.getElementById('mq-text').value.trim();
             if (!text) return showToast('اكتب نص السؤال أولاً.', 'warning');
-            let options = [];
-            if (type === 'ضع دائرة') options = document.getElementById('mq-options').value.split('\n').map(o => o.trim()).filter(Boolean);
-            else if (type === 'صح وخطأ') options = ['صح', 'خطأ'];
+            let options = type === 'ضع دائرة' ? document.getElementById('mq-options').value.split('\n').map(o => o.trim()).filter(Boolean) : (type === 'صح وخطأ' ? ['صح', 'خطأ'] : []);
             let correctAnswer = document.getElementById('mq-answer').value.trim();
             const i = ['أ', 'ب', 'ج', 'د'].indexOf(correctAnswer);
             if (type === 'ضع دائرة' && i > -1 && options[i]) correctAnswer = options[i];
-            if (options.length && !options.includes(correctAnswer)) {
-                return showToast('الإجابة يجب أن تطابق أحد الخيارات.', 'warning');
-            }
+            if (options.length && !options.includes(correctAnswer)) return showToast('الإجابة يجب أن تطابق أحد الخيارات.', 'warning');
             currentWorksheet.questions.push({ type, text, options, correctAnswer, marks });
             renderWorksheet();
             toggleModal('add-q-modal', false);
             showToast('تم إضافة السؤال!', 'success');
         }
-
         function splitQuestion(idx) {
-            const q = currentWorksheet.questions[idx];
-            if (!q || !q.text) return;
-            const cleanText = q.text.trim();
-            if (cleanText.length < 16) return showToast('النص قصير جداً للتقسيم.', 'warning');
-            const mid = Math.floor(cleanText.length / 2);
-            const splitPos = cleanText.indexOf(' ', mid) > 0 ? cleanText.indexOf(' ', mid) : mid;
-            const part1 = cleanText.slice(0, splitPos).trim();
-            const part2 = cleanText.slice(splitPos).trim();
+            const q = currentWorksheet.questions[idx]; if (!q || !q.text) return;
+            const cleanText = q.text.trim(); if (cleanText.length < 16) return showToast('النص قصير جداً للتقسيم.', 'warning');
+            const mid = Math.floor(cleanText.length / 2), splitPos = cleanText.indexOf(' ', mid) > 0 ? cleanText.indexOf(' ', mid) : mid;
+            const part1 = cleanText.slice(0, splitPos).trim(), part2 = cleanText.slice(splitPos).trim();
             if (!part1 || !part2) return;
             q.text = part1;
             currentWorksheet.questions.splice(idx + 1, 0, { ...q, text: part2, imageDataUrl: undefined });
             renderWorksheet();
             showToast('تم تقسيم السؤال إلى سؤالين.', 'success');
         }
-
         function mergeWithNextQuestion(idx) {
             if (idx >= currentWorksheet.questions.length - 1) return;
-            const q1 = currentWorksheet.questions[idx];
-            const q2 = currentWorksheet.questions[idx + 1];
+            const q1 = currentWorksheet.questions[idx], q2 = currentWorksheet.questions[idx + 1];
             q1.text = `${q1.text} ${q2.text}`.trim();
             q1.marks = (parseFloat(q1.marks) || 0) + (parseFloat(q2.marks) || 0);
             if (!q1.imageDataUrl && q2.imageDataUrl) q1.imageDataUrl = q2.imageDataUrl;
@@ -1569,48 +1283,33 @@
             renderWorksheet();
             showToast('تم دمج السؤالين معاً.', 'success');
         }
-
         function clearAllWorksheetQuestions() {
             if (!currentWorksheet.questions.length) return;
             currentWorksheet.questions = [];
             renderWorksheet();
             showToast('تم مسح جميع أسئلة الاختبار.', 'info');
         }
-
         function editQuestionText(idx) {
-            const q = currentWorksheet.questions[idx];
-            if (!q) return;
-            const card = document.querySelectorAll('#worksheet-questions-list .question-card')[idx];
-            const p = card ? card.querySelector('.question-text') : null;
+            const q = currentWorksheet.questions[idx]; if (!q) return;
+            const p = document.querySelectorAll('#worksheet-questions-list .question-card')[idx]?.querySelector('.question-text');
             if (!p) return;
-            p.contentEditable = 'true';
-            p.textContent = q.text;
-            p.focus();
+            p.contentEditable = 'true'; p.textContent = q.text; p.focus();
             p.classList.add('ring-2', 'ring-[var(--primary)]', 'rounded-lg', 'px-2', 'bg-theme-soft/60');
             const commit = () => {
-                p.contentEditable = 'false';
-                p.classList.remove('ring-2', 'ring-[var(--primary)]', 'rounded-lg', 'px-2', 'bg-theme-soft/60');
+                p.contentEditable = 'false'; p.classList.remove('ring-2', 'ring-[var(--primary)]', 'rounded-lg', 'px-2', 'bg-theme-soft/60');
                 const val = decodeHtmlEntities(p.textContent || '').trim();
                 if (val) q.text = val;
                 renderWorksheet();
             };
             p.onblur = commit;
-            p.onkeydown = (ev) => {
-                if (ev.key === 'Enter' && !ev.shiftKey) {
-                    ev.preventDefault();
-                    commit();
-                }
-            };
+            p.onkeydown = (ev) => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); commit(); } };
         }
-
         function renderWorksheet() {
-            const list = document.getElementById('worksheet-questions-list');
-            const qs = currentWorksheet.questions;
+            const list = document.getElementById('worksheet-questions-list'), qs = currentWorksheet.questions;
             if (!qs.length) {
                 list.className = '';
                 list.innerHTML = `<div class="text-center py-14 text-slate-400 space-y-2 no-print"><i class="ph ph-file-text text-5xl opacity-40"></i><p class="text-sm font-bold">لا توجد أسئلة بعد — استخرج حرفياً من النص أو أضف سؤالاً يدوياً.</p></div>`;
-                recalcTotalMarks();
-                return;
+                recalcTotalMarks(); renderBloomSummary(); return;
             }
             list.className = twoColumnMode ? 'grid grid-cols-1 md:grid-cols-2 gap-3 cols-2-print' : 'space-y-3.5';
             list.innerHTML = qs.map((q, idx) => `
@@ -1643,27 +1342,22 @@
             renderBloomSummary();
         }
         function renderBloomSummary() {
-            const box = document.getElementById('bloom-stats');
-            if (!box) return;
+            const box = document.getElementById('bloom-stats'); if (!box) return;
             const qs = currentWorksheet.questions;
             if (!qs.length) { box.innerHTML = '<span class="text-slate-400">لا توجد أسئلة</span>'; return; }
             const counts = { 'تذكر': 0, 'فهم': 0, 'تطبيق': 0, 'تحليل': 0 };
             qs.forEach(q => { const k = q.bloom || 'فهم'; counts[k] = (counts[k] || 0) + 1; });
-            box.innerHTML = Object.entries(counts).map(([k, v]) => {
-                const pct = Math.round((v / qs.length) * 100);
-                return `<span class="px-2 py-0.5 rounded-full bg-theme-soft text-theme border border-theme-soft">${k}: ${v} (${pct}%)</span>`;
-            }).join('');
+            box.innerHTML = Object.entries(counts).map(([k, v]) => `<span class="px-2 py-0.5 rounded-full bg-theme-soft text-theme border border-theme-soft">${k}: ${v} (${Math.round((v / qs.length) * 100)}%)</span>`).join('');
         }
 
         // ==================== TEMPLATES, MODEL B & WORD EXPORT ====================
         function saveHeaderTemplate() {
-            const tpl = {
+            localStorage.setItem('smart_teacher_header_tpl', JSON.stringify({
                 school: document.getElementById('exam-school').value,
                 teacher: document.getElementById('exam-teacher').value,
                 grade: document.getElementById('exam-grade').value,
                 time: document.getElementById('exam-time').value
-            };
-            localStorage.setItem('smart_teacher_header_tpl', JSON.stringify(tpl));
+            }));
             showToast('تم حفظ قالب الترويسة.', 'success');
         }
         function loadHeaderTemplate() {
@@ -1680,19 +1374,15 @@
         }
         function generateModelB() {
             if (currentWorksheet.questions.length < 2) return showToast('أضف سؤالين على الأقل لتوليد نموذج ب.', 'warning');
-            const shuffled = [...currentWorksheet.questions].sort(() => Math.random() - 0.5).map(q => ({
-                ...q,
-                options: Array.isArray(q.options) && q.options.length > 1 ? [...q.options].sort(() => Math.random() - 0.5) : q.options
+            currentWorksheet.questions = [...currentWorksheet.questions].sort(() => Math.random() - 0.5).map(q => ({
+                ...q, options: Array.isArray(q.options) && q.options.length > 1 ? [...q.options].sort(() => Math.random() - 0.5) : q.options
             }));
-            currentWorksheet.questions = shuffled;
             document.getElementById('exam-form').value = 'نموذج ب';
-            syncExamHeader();
-            renderWorksheet();
+            syncExamHeader(); renderWorksheet();
             showToast('تم توليد نموذج ب بإعادة ترتيب الأسئلة والخيارات.', 'success');
         }
         function exportWorksheetWord() {
-            const area = document.getElementById('worksheet-print-area');
-            if (!area) return;
+            const area = document.getElementById('worksheet-print-area'); if (!area) return;
             const clone = area.cloneNode(true);
             clone.querySelectorAll('.no-print, .answer-box.hidden, button, select, input').forEach(el => el.remove());
             const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" dir="rtl"><head><meta charset="utf-8"><title>${escapeHtml(currentWorksheet.title)}</title></head><body>${clone.innerHTML}</body></html>`;
@@ -1704,8 +1394,7 @@
         let cropStart = null, cropRect = null, cropDragging = false;
         function openPdfCropperModal() {
             if (!currentPDF) return showToast('ارفع ملف PDF أولاً لقصّ الرسومات.', 'warning');
-            const sel = document.getElementById('crop-target-q');
-            sel.innerHTML = currentWorksheet.questions.length
+            document.getElementById('crop-target-q').innerHTML = currentWorksheet.questions.length
                 ? currentWorksheet.questions.map((q, i) => `<option value="${i}">السؤال ${i + 1}</option>`).join('')
                 : '<option value="-1">إضافة كسؤال جديد بالصورة</option>';
             document.getElementById('crop-page-num').max = currentPDF.numPages;
@@ -1715,13 +1404,10 @@
         async function renderCropPdfPage() {
             if (!currentPDF) return;
             const pNum = Math.max(1, Math.min(currentPDF.numPages, parseInt(document.getElementById('crop-page-num').value, 10) || 1));
-            const page = await currentPDF.getPage(pNum);
-            const vp = page.getViewport({ scale: 1.35 });
-            const canvas = document.getElementById('pdf-crop-canvas');
+            const page = await currentPDF.getPage(pNum), vp = page.getViewport({ scale: 1.35 }), canvas = document.getElementById('pdf-crop-canvas');
             canvas.width = vp.width; canvas.height = vp.height;
             await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-            canvas.dataset.bg = canvas.toDataURL('image/png');
-            cropRect = null;
+            canvas.dataset.bg = canvas.toDataURL('image/png'); cropRect = null;
             canvas.onmousedown = e => {
                 const r = canvas.getBoundingClientRect();
                 cropStart = { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
@@ -1729,17 +1415,10 @@
             };
             canvas.onmousemove = e => {
                 if (!cropDragging || !cropStart) return;
-                const r = canvas.getBoundingClientRect();
-                const cx = (e.clientX - r.left) * (canvas.width / r.width);
-                const cy = (e.clientY - r.top) * (canvas.height / r.height);
+                const r = canvas.getBoundingClientRect(), cx = (e.clientX - r.left) * (canvas.width / r.width), cy = (e.clientY - r.top) * (canvas.height / r.height);
                 cropRect = { x: Math.min(cropStart.x, cx), y: Math.min(cropStart.y, cy), w: Math.abs(cx - cropStart.x), h: Math.abs(cy - cropStart.y) };
                 const bg = new Image();
-                bg.onload = () => {
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(bg, 0, 0);
-                    ctx.strokeStyle = currentTheme.primary; ctx.lineWidth = 3;
-                    ctx.strokeRect(cropRect.x, cropRect.y, cropRect.w, cropRect.h);
-                };
+                bg.onload = () => { const ctx = canvas.getContext('2d'); ctx.drawImage(bg, 0, 0); ctx.strokeStyle = currentTheme.primary; ctx.lineWidth = 3; ctx.strokeRect(cropRect.x, cropRect.y, cropRect.w, cropRect.h); };
                 bg.src = canvas.dataset.bg;
             };
             canvas.onmouseup = () => { cropDragging = false; };
@@ -1747,22 +1426,14 @@
         function applyCroppedImageToQuestion() {
             const canvas = document.getElementById('pdf-crop-canvas');
             if (!cropRect || cropRect.w < 10 || cropRect.h < 10) return showToast('اسحب لتحديد منطقة القص أولاً.', 'warning');
-            const out = document.createElement('canvas');
-            out.width = cropRect.w; out.height = cropRect.h;
+            const out = document.createElement('canvas'); out.width = cropRect.w; out.height = cropRect.h;
             const bg = new Image();
             bg.onload = () => {
                 out.getContext('2d').drawImage(bg, cropRect.x, cropRect.y, cropRect.w, cropRect.h, 0, 0, cropRect.w, cropRect.h);
-                const dataUrl = out.toDataURL('image/png');
-                const idx = parseInt(document.getElementById('crop-target-q').value, 10);
-                if (idx >= 0 && currentWorksheet.questions[idx]) {
-                    currentWorksheet.questions[idx].imageDataUrl = dataUrl;
-                } else {
-                    currentWorksheet.questions.push({ type: 'إنشائي/مقالي', text: 'أجب عن المسألة المرفقة في الشكل:', options: [], correctAnswer: 'يُراجع حسب الشكل', marks: 3, imageDataUrl: dataUrl });
-                }
-                renderWorksheet();
-                toggleModal('pdf-crop-modal', false);
-                switchTab('exam');
-                showToast('تم إرفاق الرسمة المقصوصة!', 'success');
+                const dataUrl = out.toDataURL('image/png'), idx = parseInt(document.getElementById('crop-target-q').value, 10);
+                if (idx >= 0 && currentWorksheet.questions[idx]) currentWorksheet.questions[idx].imageDataUrl = dataUrl;
+                else currentWorksheet.questions.push({ type: 'إنشائي/مقالي', text: 'أجب عن المسألة المرفقة في الشكل:', options: [], correctAnswer: 'يُراجع حسب الشكل', marks: 3, imageDataUrl: dataUrl });
+                renderWorksheet(); toggleModal('pdf-crop-modal', false); switchTab('exam'); showToast('تم إرفاق الرسمة المقصوصة!', 'success');
             };
             bg.src = canvas.dataset.bg;
         }
@@ -1771,24 +1442,16 @@
         let studentTimerInterval = null, studentSecondsLeft = 45 * 60, lastStudentReport = null;
         function toggleStudentTimer() {
             const btn = document.getElementById('btn-student-timer');
-            if (studentTimerInterval) {
-                clearInterval(studentTimerInterval); studentTimerInterval = null;
-                btn.textContent = 'استئناف المؤقت'; return;
-            }
+            if (studentTimerInterval) { clearInterval(studentTimerInterval); studentTimerInterval = null; btn.textContent = 'استئناف المؤقت'; return; }
             btn.textContent = 'إيقاف المؤقت';
             studentTimerInterval = setInterval(() => {
                 if (studentSecondsLeft <= 0) { clearInterval(studentTimerInterval); gradeStudentQuiz(); return; }
                 studentSecondsLeft--;
-                const m = String(Math.floor(studentSecondsLeft / 60)).padStart(2, '0');
-                const s = String(studentSecondsLeft % 60).padStart(2, '0');
-                document.getElementById('student-timer-display').textContent = `${m}:${s}`;
+                document.getElementById('student-timer-display').textContent = `${String(Math.floor(studentSecondsLeft / 60)).padStart(2, '0')}:${String(studentSecondsLeft % 60).padStart(2, '0')}`;
             }, 1000);
         }
         function deleteQuestion(idx) { currentWorksheet.questions.splice(idx, 1); renderWorksheet(); }
-        function updateQuestionMark(idx, val) {
-            currentWorksheet.questions[idx].marks = Math.max(0, parseFloat(val) || 0);
-            recalcTotalMarks();
-        }
+        function updateQuestionMark(idx, val) { currentWorksheet.questions[idx].marks = Math.max(0, parseFloat(val) || 0); recalcTotalMarks(); }
         function recalcTotalMarks() {
             const total = currentWorksheet.questions.reduce((s, q) => s + (parseFloat(q.marks) || 0), 0);
             const f = Number.isInteger(total) ? total : total.toFixed(1);
@@ -1796,9 +1459,7 @@
         }
         function attachQuestionImage(idx, e) {
             const f = e.target.files[0]; if (!f) return;
-            const r = new FileReader();
-            r.onload = ev => { currentWorksheet.questions[idx].imageDataUrl = ev.target.result; renderWorksheet(); showToast('تم إرفاق الصورة!', 'success'); };
-            r.readAsDataURL(f);
+            const r = new FileReader(); r.onload = ev => { currentWorksheet.questions[idx].imageDataUrl = ev.target.result; renderWorksheet(); showToast('تم إرفاق الصورة!', 'success'); }; r.readAsDataURL(f);
         }
         function removeQuestionImage(idx) { delete currentWorksheet.questions[idx].imageDataUrl; renderWorksheet(); }
         function toggleAnswers() { showAnswers = !showAnswers; document.querySelectorAll('.answer-box').forEach(el => el.classList.toggle('hidden', !showAnswers)); }
@@ -1809,32 +1470,22 @@
             const text = document.getElementById('lesson-text').value.trim();
             if (!text) return showToast('أدخل نص الدرس أولاً.', 'warning');
             const lines = text.split(/\n+/).map(cleanPdfArabicText).filter(l => l.length > 3 && !isPageMarker(l));
-            if (!lines.length) return showToast('لا توجد عناوين أو مفاهيم حقيقية في النص (تم تجاهل فواصل الصفحات).', 'warning');
-
-            const title = lines[0].split(':')[0].slice(0, 32);
-            const branches = [];
+            if (!lines.length) return showToast('لا توجد عناوين أو مفاهيم حقيقية في النص.', 'warning');
+            const title = lines[0].split(':')[0].slice(0, 32), branches = [];
             lines.slice(1).forEach(line => {
                 if (branches.length >= 6 || line.length > 100 || isPageMarker(line)) return;
                 if (line.includes(':')) {
-                    const [lbl, rest] = line.split(':');
-                    const cleanLbl = lbl.trim().slice(0, 26);
-                    if (isPageMarker(cleanLbl)) return;
-                    branches.push({ label: cleanLbl, collapsed: false, children: rest?.trim() ? [{ label: rest.trim().slice(0, 44) }] : [] });
-                } else if (!line.endsWith('؟')) {
-                    branches.push({ label: line.slice(0, 28), collapsed: false, children: [] });
-                }
+                    const [lbl, rest] = line.split(':'), cleanLbl = lbl.trim().slice(0, 26);
+                    if (!isPageMarker(cleanLbl)) branches.push({ label: cleanLbl, collapsed: false, children: rest?.trim() ? [{ label: rest.trim().slice(0, 44) }] : [] });
+                } else if (!line.endsWith('؟')) branches.push({ label: line.slice(0, 28), collapsed: false, children: [] });
             });
             if (!branches.length) return showToast('النص لا يحتوي على عناوين فرعية كافية لتكوين فروع.', 'warning');
             currentMindMap = { title, central: title, branches };
-            switchTab('mindmap');
-            renderMindMap();
-            showToast('تم توليد الخريطة الذهنية من المفاهيم الحقيقية!', 'success');
+            switchTab('mindmap'); renderMindMap(); showToast('تم توليد الخريطة الذهنية من المفاهيم الحقيقية!', 'success');
         }
         function toggleMindMapMono() {
             mindMapMono = !mindMapMono;
-            document.getElementById('btn-mm-mono').innerHTML = mindMapMono
-                ? '<i class="ph ph-palette text-base"></i><span>تفعيل لون المنصة</span>'
-                : '<i class="ph ph-palette text-base"></i><span>طباعة اقتصادية (أحادي)</span>';
+            document.getElementById('btn-mm-mono').innerHTML = mindMapMono ? '<i class="ph ph-palette text-base"></i><span>تفعيل لون المنصة</span>' : '<i class="ph ph-palette text-base"></i><span>طباعة اقتصادية (أحادي)</span>';
             renderMindMap();
         }
         function addMainBranch() {
@@ -1842,53 +1493,32 @@
             renderMindMap(true);
         }
         function renderMindMap(rebuildEditor = true) {
-            const svg = document.getElementById('mindmap-svg');
-            if (!svg) return;
+            const svg = document.getElementById('mindmap-svg'); if (!svg) return;
             document.getElementById('mm-hdr-title').textContent = currentMindMap.title || 'خريطة ذهنية';
-            const W = 1100;
-            const visibleCount = currentMindMap.branches.reduce((a, b) => a + Math.max(1, b.collapsed ? 1 : (b.children?.length || 1)), 0);
-            const H = Math.max(500, visibleCount * 70 + 120);
+            const W = 1100, visibleCount = currentMindMap.branches.reduce((a, b) => a + Math.max(1, b.collapsed ? 1 : (b.children?.length || 1)), 0), H = Math.max(500, visibleCount * 70 + 120);
             svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-
-            const isDark = document.documentElement.classList.contains('dark');
-            const bgColor = isDark ? '#1E1317' : '#FFFCFD';
-            const textColor = isDark ? '#F5E6EA' : '#2A161C';
-            const pColor = mindMapMono ? '#374151' : currentTheme.primary;
-            const lColor = mindMapMono ? '#6B7280' : currentTheme.light;
-            const cx = W / 2, cy = H / 2;
-
+            const isDark = document.documentElement.classList.contains('dark'), bgColor = isDark ? '#1E1317' : '#FFFCFD', textColor = isDark ? '#F5E6EA' : '#2A161C';
+            const pColor = mindMapMono ? '#374151' : currentTheme.primary, lColor = mindMapMono ? '#6B7280' : currentTheme.light, cx = W / 2, cy = H / 2;
             let out = `<rect x="0" y="0" width="${W}" height="${H}" fill="${bgColor}" rx="16"/>`;
-            const branches = currentMindMap.branches || [];
-            const half = Math.ceil(branches.length / 2);
-
+            const branches = currentMindMap.branches || [], half = Math.ceil(branches.length / 2);
             function drawSide(list, dir) {
                 const step = H / (list.length + 1);
                 list.forEach((b, i) => {
-                    const col = (i % 2 === 0) ? pColor : lColor;
-                    const bx = dir === 'right' ? cx + 220 : cx - 220;
-                    const by = step * (i + 1);
-                    const cpx = dir === 'right' ? cx + 110 : cx - 110;
+                    const col = (i % 2 === 0) ? pColor : lColor, bx = dir === 'right' ? cx + 220 : cx - 220, by = step * (i + 1), cpx = dir === 'right' ? cx + 110 : cx - 110;
                     out += `<path d="M ${cx + (dir === 'right' ? 95 : -95)} ${cy} C ${cpx} ${cy}, ${cpx} ${by}, ${bx + (dir === 'right' ? -85 : 85)} ${by}" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round"/>`;
-                    out += `<rect x="${bx - 85}" y="${by - 20}" width="170" height="40" rx="12" fill="${col}"/>`;
-                    out += `<text x="${bx}" y="${by + 5}" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">${escapeHtml(b.label)}</text>`;
+                    out += `<rect x="${bx - 85}" y="${by - 20}" width="170" height="40" rx="12" fill="${col}"/><text x="${bx}" y="${by + 5}" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">${escapeHtml(b.label)}</text>`;
                     if (!b.collapsed && b.children?.length) {
-                        const cStep = 44;
-                        const startY = by - ((b.children.length - 1) * cStep) / 2;
+                        const cStep = 44, startY = by - ((b.children.length - 1) * cStep) / 2;
                         b.children.forEach((ch, ci) => {
-                            const chx = dir === 'right' ? bx + 185 : bx - 185;
-                            const chy = startY + ci * cStep;
+                            const chx = dir === 'right' ? bx + 185 : bx - 185, chy = startY + ci * cStep;
                             out += `<path d="M ${bx + (dir === 'right' ? 85 : -85)} ${by} C ${bx + (dir === 'right' ? 120 : -120)} ${by}, ${chx + (dir === 'right' ? -110 : 110)} ${chy}, ${chx + (dir === 'right' ? -88 : 88)} ${chy}" fill="none" stroke="${col}" stroke-width="1.8" opacity="0.8"/>`;
-                            out += `<rect x="${chx - 88}" y="${chy - 15}" width="176" height="30" rx="8" fill="${isDark ? '#2A181E' : '#ffffff'}" stroke="${col}" stroke-width="1.5"/>`;
-                            out += `<text x="${chx}" y="${chy + 4}" text-anchor="middle" fill="${textColor}" font-size="11.5" font-weight="700">${escapeHtml(ch.label)}</text>`;
+                            out += `<rect x="${chx - 88}" y="${chy - 15}" width="176" height="30" rx="8" fill="${isDark ? '#2A181E' : '#ffffff'}" stroke="${col}" stroke-width="1.5"/><text x="${chx}" y="${chy + 4}" text-anchor="middle" fill="${textColor}" font-size="11.5" font-weight="700">${escapeHtml(ch.label)}</text>`;
                         });
                     }
                 });
             }
-            drawSide(branches.slice(half), 'right');
-            drawSide(branches.slice(0, half), 'left');
-
-            out += `<rect x="${cx - 102}" y="${cy - 34}" width="204" height="68" rx="20" fill="${pColor}" stroke="${mindMapMono ? '#9CA3AF' : currentTheme.border}" stroke-width="3"/>`;
-            out += `<text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900">${escapeHtml(currentMindMap.central)}</text>`;
+            drawSide(branches.slice(half), 'right'); drawSide(branches.slice(0, half), 'left');
+            out += `<rect x="${cx - 102}" y="${cy - 34}" width="204" height="68" rx="20" fill="${pColor}" stroke="${mindMapMono ? '#9CA3AF' : currentTheme.border}" stroke-width="3"/><text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900">${escapeHtml(currentMindMap.central)}</text>`;
             svg.innerHTML = out;
             if (rebuildEditor) renderMindMapEditor();
         }
@@ -1908,32 +1538,16 @@
         }
         function exportMindMapSVG() { downloadFile(document.getElementById('mindmap-svg').outerHTML, `${currentMindMap.title || 'mindmap'}.svg`, 'image/svg+xml;charset=utf-8'); }
         function exportMindMapPNG() {
-            const svgEl = document.getElementById('mindmap-svg');
-            if (!svgEl) return;
+            const svgEl = document.getElementById('mindmap-svg'); if (!svgEl) return;
             try {
-                const svgData = new XMLSerializer().serializeToString(svgEl);
-                const canvas = document.createElement('canvas');
-                const vb = svgEl.viewBox.baseVal;
-                canvas.width = (vb.width || 1100) * 2;
-                canvas.height = (vb.height || 580) * 2;
-                const ctx = canvas.getContext('2d');
-                const img = new Image();
-                img.onload = () => {
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    const a = document.createElement('a');
-                    a.download = `${currentMindMap.title || 'mindmap'}.png`;
-                    a.href = canvas.toDataURL('image/png');
-                    a.click();
-                    showToast('تم تصدير PNG!', 'success');
-                };
+                const svgData = new XMLSerializer().serializeToString(svgEl), canvas = document.createElement('canvas'), vb = svgEl.viewBox.baseVal;
+                canvas.width = (vb.width || 1100) * 2; canvas.height = (vb.height || 580) * 2;
+                const ctx = canvas.getContext('2d'), img = new Image();
+                img.onload = () => { ctx.drawImage(img, 0, 0, canvas.width, canvas.height); const a = document.createElement('a'); a.download = `${currentMindMap.title || 'mindmap'}.png`; a.href = canvas.toDataURL('image/png'); a.click(); showToast('تم تصدير PNG!', 'success'); };
                 img.onerror = () => showToast('تعذّر تحويل الخريطة إلى PNG.', 'error');
-                const bytes = new TextEncoder().encode(svgData);
-                let bin = '';
-                for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+                const bytes = new TextEncoder().encode(svgData); let bin = ''; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
                 img.src = 'data:image/svg+xml;base64,' + btoa(bin);
-            } catch (err) {
-                showToast('حدث خطأ أثناء تصدير PNG.', 'error');
-            }
+            } catch (err) { showToast('حدث خطأ أثناء تصدير PNG.', 'error'); }
         }
 
         // ==================== QUESTION BANK ====================
@@ -1941,216 +1555,119 @@
             try {
                 const parsed = JSON.parse(localStorage.getItem('smart_teacher_qbank_v2') || '[]');
                 return Array.isArray(parsed) ? parsed.map((item, idx) => ({ ...item, _id: item._id || `q_${idx}_${(item.text || '').slice(0, 12)}` })) : [];
-            } catch (e) {
-                return [];
-            }
+            } catch (e) { return []; }
         }
         function saveBank(bank) {
-            try {
-                localStorage.setItem('smart_teacher_qbank_v2', JSON.stringify(bank));
-            } catch (e) {
-                showToast('مساحة التخزين ممتلئة؛ احذف بعض الأسئلة التي تحتوي على صور كبيرة.', 'error');
-            }
+            try { localStorage.setItem('smart_teacher_qbank_v2', JSON.stringify(bank)); }
+            catch (e) { showToast('مساحة التخزين ممتلئة؛ احذف بعض الأسئلة التي تحتوي على صور كبيرة.', 'error'); }
         }
         function renderBank() {
-            const bank = getBank();
-            const badge = document.getElementById('bank-count-badge');
-            if (badge) badge.textContent = bank.length;
-            const list = document.getElementById('bank-list');
-            if (!list) return;
+            const bank = getBank(), badge = document.getElementById('bank-count-badge'), list = document.getElementById('bank-list');
+            if (badge) badge.textContent = bank.length; if (!list) return;
             const q = (document.getElementById('bank-search')?.value || '').trim().toLowerCase();
             const filtered = q ? bank.filter(item => (item.text || '').toLowerCase().includes(q)) : bank;
-            if (!filtered.length) {
-                list.innerHTML = '<div class="col-span-full text-center py-12 text-slate-400 text-sm font-bold">بنك الأسئلة فارغ حالياً.</div>';
-                return;
-            }
+            if (!filtered.length) { list.innerHTML = '<div class="col-span-full text-center py-12 text-slate-400 text-sm font-bold">بنك الأسئلة فارغ حالياً.</div>'; return; }
             list.innerHTML = filtered.map(item => {
                 const encId = encodeURIComponent(item._id);
-                return `
-                    <div class="bg-white dark-card rounded-2xl border border-theme-soft p-4 space-y-2.5 flex flex-col justify-between">
-                        <div class="space-y-1.5">
-                            <div class="flex items-center justify-between text-[11px] font-bold">
-                                <span class="px-2 py-0.5 rounded-full bg-theme-soft text-theme">${escapeHtml(item.type || 'سؤال')}</span>
-                                <span>${escapeHtml(String(item.marks ?? 2))} د</span>
-                            </div>
-                            <p class="question-text text-xs font-bold">${formatArabicWithMath(item.text || '')}</p>
-                        </div>
-                        <div class="flex items-center gap-2 pt-2 border-t border-theme-soft">
-                            <button data-bank-id="${encId}" onclick="addBankItemToExam(decodeURIComponent(this.dataset.bankId))" class="flex-1 py-1.5 rounded-lg btn-theme text-xs font-bold">إضافة للاختبار</button>
-                            <button data-bank-id="${encId}" onclick="deleteBankItem(decodeURIComponent(this.dataset.bankId))" class="p-1.5 rounded-lg bg-rose-50 text-rose-600"><i class="ph ph-trash"></i></button>
-                        </div>
-                    </div>`;
+                return `<div class="bg-white dark-card rounded-2xl border border-theme-soft p-4 space-y-2.5 flex flex-col justify-between">
+                    <div class="space-y-1.5"><div class="flex items-center justify-between text-[11px] font-bold"><span class="px-2 py-0.5 rounded-full bg-theme-soft text-theme">${escapeHtml(item.type || 'سؤال')}</span><span>${escapeHtml(String(item.marks ?? 2))} د</span></div><p class="question-text text-xs font-bold">${formatArabicWithMath(item.text || '')}</p></div>
+                    <div class="flex items-center gap-2 pt-2 border-t border-theme-soft"><button data-bank-id="${encId}" onclick="addBankItemToExam(decodeURIComponent(this.dataset.bankId))" class="flex-1 py-1.5 rounded-lg btn-theme text-xs font-bold">إضافة للاختبار</button><button data-bank-id="${encId}" onclick="deleteBankItem(decodeURIComponent(this.dataset.bankId))" class="p-1.5 rounded-lg bg-rose-50 text-rose-600"><i class="ph ph-trash"></i></button></div>
+                </div>`;
             }).join('');
         }
         function saveCurrentQuestionsToBank() {
             if (!currentWorksheet.questions.length) return showToast('لا توجد أسئلة لحفظها في البنك.', 'warning');
-            const bank = getBank();
-            const added = currentWorksheet.questions.map((q, i) => ({
-                ...q,
-                _id: `q_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`
-            }));
-            saveBank([...added, ...bank]);
-            renderBank();
-            showToast(`تم حفظ ${added.length} أسئلة في البنك.`, 'success');
+            const added = currentWorksheet.questions.map((q, i) => ({ ...q, _id: `q_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}` }));
+            saveBank([...added, ...getBank()]); renderBank(); showToast(`تم حفظ ${added.length} أسئلة في البنك.`, 'success');
         }
         function addBankItemToExam(id) {
-            const item = getBank().find(b => b._id === id);
-            if (!item) return;
-            const copy = { ...item };
-            delete copy._id;
-            currentWorksheet.questions.push(copy);
-            renderWorksheet();
-            showToast('تمت إضافة السؤال إلى الاختبار.', 'success');
+            const item = getBank().find(b => b._id === id); if (!item) return;
+            const copy = { ...item }; delete copy._id; currentWorksheet.questions.push(copy); renderWorksheet(); showToast('تمت إضافة السؤال إلى الاختبار.', 'success');
         }
-        function deleteBankItem(id) {
-            const bank = getBank().filter(b => b._id !== id);
-            saveBank(bank);
-            renderBank();
-        }
-        function clearAllBank() {
-            saveBank([]);
-            renderBank();
-            showToast('تم مسح بنك الأسئلة.', 'info');
-        }
-        function exportBankBackup() {
-            downloadFile(JSON.stringify(getBank(), null, 2), 'question-bank.json', 'application/json;charset=utf-8');
-        }
+        function deleteBankItem(id) { saveBank(getBank().filter(b => b._id !== id)); renderBank(); }
+        function clearAllBank() { saveBank([]); renderBank(); showToast('تم مسح بنك الأسئلة.', 'info'); }
+        function exportBankBackup() { downloadFile(JSON.stringify(getBank(), null, 2), 'question-bank.json', 'application/json;charset=utf-8'); }
         function importBankBackup(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
+            const file = event.target.files?.[0]; if (!file) return;
             const reader = new FileReader();
             reader.onload = ev => {
                 try {
-                    const parsed = JSON.parse(ev.target.result);
-                    if (!Array.isArray(parsed)) throw new Error('invalid');
+                    const parsed = JSON.parse(ev.target.result); if (!Array.isArray(parsed)) throw new Error('invalid');
                     const sanitized = parsed.map((q, i) => ({
-                        _id: `imp_${Date.now()}_${i}`,
-                        type: typeof q.type === 'string' ? q.type : 'إنشائي/مقالي',
-                        text: typeof q.text === 'string' ? q.text : '',
-                        options: Array.isArray(q.options) ? q.options.map(String) : [],
-                        correctAnswer: typeof q.correctAnswer === 'string' ? q.correctAnswer : '',
-                        marks: Math.max(0, parseFloat(q.marks) || 2),
-                        imageDataUrl: (typeof q.imageDataUrl === 'string' && q.imageDataUrl.startsWith('data:image/')) ? q.imageDataUrl : undefined
+                        _id: `imp_${Date.now()}_${i}`, type: typeof q.type === 'string' ? q.type : 'إنشائي/مقالي', text: typeof q.text === 'string' ? q.text : '',
+                        options: Array.isArray(q.options) ? q.options.map(String) : [], correctAnswer: typeof q.correctAnswer === 'string' ? q.correctAnswer : '',
+                        marks: Math.max(0, parseFloat(q.marks) || 2), imageDataUrl: (typeof q.imageDataUrl === 'string' && q.imageDataUrl.startsWith('data:image/')) ? q.imageDataUrl : undefined
                     })).filter(q => q.text.trim());
-                    saveBank([...sanitized, ...getBank()]);
-                    renderBank();
-                    showToast(`تم استيراد ${sanitized.length} سؤالاً.`, 'success');
-                } catch (e) {
-                    showToast('ملف JSON غير صالح.', 'error');
-                }
+                    saveBank([...sanitized, ...getBank()]); renderBank(); showToast(`تم استيراد ${sanitized.length} سؤالاً.`, 'success');
+                } catch (e) { showToast('ملف JSON غير صالح.', 'error'); }
             };
             reader.readAsText(file);
         }
 
         // ==================== SHARE (URL + QR) & DOWNLOAD ====================
         function downloadFile(content, filename, mimeType) {
-            const blob = new Blob([content], { type: mimeType || 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            const blob = new Blob([content], { type: mimeType || 'text/plain;charset=utf-8' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+            a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
         function openShareModal() {
             const qs = currentWorksheet.questions.filter(q => q.options?.length > 0);
             if (!qs.length) return showToast('أضف أسئلة اختيار من متعدد أو صح/خطأ للمشاركة.', 'warning');
-            const payload = { title: currentWorksheet.title, questions: qs };
-            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-            const base = window.location.href.split('#')[0];
-            const url = `${base}#quiz=${encoded}`;
-            const input = document.getElementById('share-url-input');
-            if (input) input.value = url;
+            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify({ title: currentWorksheet.title, questions: qs }))));
+            const url = `${window.location.href.split('#')[0]}#quiz=${encoded}`;
+            const input = document.getElementById('share-url-input'); if (input) input.value = url;
             const c = document.getElementById('qrcode-canvas');
             if (c) {
                 c.innerHTML = '';
-                try {
-                    if (typeof QRCode !== 'undefined') {
-                        new QRCode(c, { text: url, width: 170, height: 170, colorDark: currentTheme.primary, colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L });
-                    }
-                } catch (e) {
-                    c.innerHTML = '<span class="text-xs text-slate-500">تعذّر إنشاء رمز QR</span>';
-                }
+                try { if (typeof QRCode !== 'undefined') new QRCode(c, { text: url, width: 170, height: 170, colorDark: currentTheme.primary, colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L }); }
+                catch (e) { c.innerHTML = '<span class="text-xs text-slate-500">تعذّر إنشاء رمز QR</span>'; }
             }
             toggleModal('share-modal', true);
         }
         function copyShareUrl() {
-            const input = document.getElementById('share-url-input');
-            if (!input) return;
-            input.select();
-            input.setSelectionRange(0, 99999);
-            try {
-                document.execCommand('copy');
-                showToast('تم نسخ رابط الاختبار!', 'success');
-            } catch (e) {
-                showToast('تعذّر النسخ التلقائي؛ انسخ الرابط يدوياً.', 'warning');
-            }
+            const input = document.getElementById('share-url-input'); if (!input) return;
+            input.select(); input.setSelectionRange(0, 99999);
+            try { document.execCommand('copy'); showToast('تم نسخ رابط الاختبار!', 'success'); }
+            catch (e) { showToast('تعذّر النسخ التلقائي؛ انسخ الرابط يدوياً.', 'warning'); }
         }
         function checkSharedQuizFromURL() {
             if (!window.location.hash.startsWith('#quiz=')) return;
             try {
-                const encoded = window.location.hash.slice(6);
-                const data = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+                const data = JSON.parse(decodeURIComponent(escape(atob(window.location.hash.slice(6)))));
                 if (data && Array.isArray(data.questions)) {
-                    currentWorksheet.title = data.title || 'اختبار مشارك';
-                    currentWorksheet.questions = data.questions;
-                    document.getElementById('shared-student-banner')?.classList.remove('hidden');
-                    switchTab('student');
+                    currentWorksheet.title = data.title || 'اختبار مشارك'; currentWorksheet.questions = data.questions;
+                    document.getElementById('shared-student-banner')?.classList.remove('hidden'); switchTab('student');
                 }
-            } catch (e) {
-                showToast('رابط الاختبار غير صالح أو تالف.', 'warning');
-            }
+            } catch (e) { showToast('رابط الاختبار غير صالح أو تالف.', 'warning'); }
         }
 
         // ==================== STUDENT MODE ====================
         function renderStudentQuiz() {
-            if (studentTimerInterval) {
-                clearInterval(studentTimerInterval);
-                studentTimerInterval = null;
-            }
+            if (studentTimerInterval) { clearInterval(studentTimerInterval); studentTimerInterval = null; }
             studentSecondsLeft = 45 * 60;
-            const timerDisplay = document.getElementById('student-timer-display');
-            if (timerDisplay) timerDisplay.textContent = '45:00';
-            const timerBtn = document.getElementById('btn-student-timer');
-            if (timerBtn) timerBtn.textContent = 'تشغيل المؤقت';
+            document.getElementById('student-timer-display').textContent = '45:00';
+            document.getElementById('btn-student-timer').textContent = 'تشغيل المؤقت';
             document.getElementById('btn-download-report')?.classList.add('hidden');
-            const c = document.getElementById('student-quiz-container');
-            const a = document.getElementById('student-quiz-actions');
             document.getElementById('student-score-display')?.classList.add('hidden');
+            const c = document.getElementById('student-quiz-container'), a = document.getElementById('student-quiz-actions');
             const qs = currentWorksheet.questions.filter(q => q.options?.length > 0);
             document.getElementById('student-quiz-title').textContent = currentWorksheet.title;
             if (!qs.length) {
                 c.innerHTML = '<div class="bg-white dark-card rounded-2xl border border-theme-soft p-8 text-center text-sm font-bold text-slate-500">لا توجد أسئلة تفاعلية (ضع دائرة أو صح/خطأ) حالياً.</div>';
-                a.classList.add('hidden');
-                return;
+                a.classList.add('hidden'); return;
             }
             a.classList.remove('hidden');
             c.innerHTML = qs.map((q, i) => `
                 <div class="bg-white dark-card rounded-2xl border border-theme-soft p-5 space-y-3" data-quiz-idx="${i}">
-                    <div class="flex items-start gap-2.5">
-                        <span class="w-6 h-6 shrink-0 rounded-full bg-theme text-white text-xs font-extrabold flex items-center justify-center mt-0.5">${i + 1}</span>
-                        <p class="question-text text-sm font-bold">${formatArabicWithMath(q.text)}</p>
-                    </div>
+                    <div class="flex items-start gap-2.5"><span class="w-6 h-6 shrink-0 rounded-full bg-theme text-white text-xs font-extrabold flex items-center justify-center mt-0.5">${i + 1}</span><p class="question-text text-sm font-bold">${formatArabicWithMath(q.text)}</p></div>
                     ${q.imageDataUrl ? `<img src="${q.imageDataUrl}" class="max-h-52 rounded-xl border border-theme-soft bg-white p-1 mx-auto">` : ''}
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pr-8 text-xs font-bold">
-                        ${q.options.map((opt, oi) => `
-                            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-theme-soft bg-theme-soft/30 cursor-pointer hover:border-theme">
-                                <input type="radio" name="quiz_q_${i}" value="${oi}" class="accent-[var(--primary)]">
-                                <span>${formatArabicWithMath(opt)}</span>
-                            </label>`).join('')}
+                        ${q.options.map((opt, oi) => `<label class="flex items-center gap-2 p-2.5 rounded-xl border border-theme-soft bg-theme-soft/30 cursor-pointer hover:border-theme"><input type="radio" name="quiz_q_${i}" value="${oi}" class="accent-[var(--primary)]"><span>${formatArabicWithMath(opt)}</span></label>`).join('')}
                     </div>
                     <div class="quiz-feedback hidden pr-8 p-2 rounded-lg text-xs font-bold"></div>
                 </div>`).join('');
         }
         function gradeStudentQuiz() {
-            if (studentTimerInterval) {
-                clearInterval(studentTimerInterval);
-                studentTimerInterval = null;
-                const timerBtn = document.getElementById('btn-student-timer');
-                if (timerBtn) timerBtn.textContent = 'تشغيل المؤقت';
-            }
+            if (studentTimerInterval) { clearInterval(studentTimerInterval); studentTimerInterval = null; document.getElementById('btn-student-timer').textContent = 'تشغيل المؤقت'; }
             const qs = currentWorksheet.questions.filter(q => q.options?.length > 0);
             let earned = 0, max = 0;
             qs.forEach((q, i) => {
@@ -2159,11 +1676,8 @@
                 const fb = document.querySelector(`[data-quiz-idx="${i}"] .quiz-feedback`);
                 fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-rose-50', 'text-rose-800');
                 const val = sel ? q.options[parseInt(sel.value)] : null;
-                if (val && val.trim() === (q.correctAnswer || '').trim()) {
-                    earned += m; fb.classList.add('bg-emerald-50', 'text-emerald-800'); fb.innerHTML = `✔ إجابة صحيحة! (+${m})`;
-                } else {
-                    fb.classList.add('bg-rose-50', 'text-rose-800'); fb.innerHTML = `✖ الصواب: ${escapeHtml(q.correctAnswer)}`;
-                }
+                if (val && val.trim() === (q.correctAnswer || '').trim()) { earned += m; fb.classList.add('bg-emerald-50', 'text-emerald-800'); fb.innerHTML = `✔ إجابة صحيحة! (+${m})`; }
+                else { fb.classList.add('bg-rose-50', 'text-rose-800'); fb.innerHTML = `✖ الصواب: ${escapeHtml(q.correctAnswer)}`; }
             });
             const el = document.getElementById('student-score-display');
             el.classList.remove('hidden'); el.innerHTML = `النتيجة: ${earned} / ${max}`;
@@ -2172,8 +1686,7 @@
         }
         function downloadStudentReport() {
             if (!lastStudentReport) return;
-            const txt = `تقرير نتيجة الطالب\nالاختبار: ${lastStudentReport.title}\nالتاريخ: ${lastStudentReport.date}\nالنتيجة: ${lastStudentReport.earned} / ${lastStudentReport.max}\n`;
-            downloadFile(txt, 'student-report.txt', 'text/plain;charset=utf-8');
+            downloadFile(`تقرير نتيجة الطالب\nالاختبار: ${lastStudentReport.title}\nالتاريخ: ${lastStudentReport.date}\nالنتيجة: ${lastStudentReport.earned} / ${lastStudentReport.max}\n`, 'student-report.txt', 'text/plain;charset=utf-8');
         }
     </script>
 </body>
