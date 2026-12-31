@@ -391,16 +391,21 @@
                                 <i class="ph ph-list-checks text-lg"></i><span>استخراج الأسئلة حرفياً</span>
                             </button>
                         </div>
-                        <button onclick="generateMindMapFromLesson()" class="w-full py-2.5 bg-white dark:bg-[#1A1114] text-theme border border-theme-soft rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 hover:bg-theme-soft transition">
-                            <i class="ph ph-tree-structure text-lg"></i><span>توليد خريطة ذهنية من النص</span>
-                        </button>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button onclick="generateMindMapFromLesson()" class="py-2.5 bg-white dark:bg-[#1A1114] text-theme border border-theme-soft rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-theme-soft transition">
+                                <i class="ph ph-tree-structure text-base"></i><span>خريطة ذهنية</span>
+                            </button>
+                            <button onclick="openPdfCropperModal()" class="py-2.5 bg-white dark:bg-[#1A1114] text-theme border border-theme-soft rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-theme-soft transition">
+                                <i class="ph ph-crop text-base"></i><span>قصّ رسمة من PDF</span>
+                            </button>
+                        </div>
 
                         <!-- Book Index (TOC) Reference Panel -->
                         <div class="pt-3 border-t border-theme-soft space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
                                 <h4 class="text-xs font-extrabold text-theme-deep flex items-center gap-1.5">
                                     <i class="ph ph-bookmarks text-base text-theme"></i>
-                                    <span>فهرس الكتاب المرجعي (TOC)</span>
+                                    <span>فهرس الكتاب الكامل (اختر درساً)</span>
                                 </h4>
                                 <div class="flex items-center gap-1.5">
                                     <button onclick="detectBookIndexFromPDF()" class="text-[11px] font-bold text-theme hover:underline">اكتشاف الفهرس</button>
@@ -409,7 +414,7 @@
                             </div>
 
                             <div id="toc-status-badge" class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
-                                لم يتم تحميل فهرس بعد — ارفع PDF أو أدخل الفهرس يدوياً.
+                                لم يتم تحميل فهرس بعد — ارفع PDF الكتاب الكامل أو أدخل الفهرس يدوياً.
                             </div>
 
                             <div id="toc-editor-box" class="hidden space-y-1.5 bg-theme-soft/50 p-2.5 rounded-xl border border-theme-soft">
@@ -420,13 +425,21 @@
 
                             <div id="toc-entries-list" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
-                                <select id="toc-topic-select" class="sm:col-span-7 rounded-xl border border-theme-soft bg-white dark:bg-[#1A1114] px-2.5 py-2 text-xs font-bold outline-none">
-                                    <option value="">اختر موضوعاً من الفهرس...</option>
+                            <div class="space-y-2 pt-1">
+                                <select id="toc-topic-select" class="w-full rounded-xl border border-theme-soft bg-white dark:bg-[#1A1114] px-2.5 py-2 text-xs font-bold outline-none">
+                                    <option value="">اختر درساً أو موضوعاً من الكتاب...</option>
                                 </select>
-                                <button onclick="generateWorksheetForSelectedTopic()" class="sm:col-span-5 py-2 btn-theme rounded-xl font-bold text-xs flex items-center justify-center gap-1 shadow">
-                                    <i class="ph ph-file-plus text-base"></i><span>ورقة عمل للموضوع</span>
-                                </button>
+                                <div class="grid grid-cols-3 gap-1.5">
+                                    <button onclick="generateForSelectedTopic('worksheet')" class="py-2 btn-theme rounded-xl font-bold text-[11px] flex items-center justify-center gap-1 shadow">
+                                        <i class="ph ph-file-plus text-sm"></i><span>ورقة عمل</span>
+                                    </button>
+                                    <button onclick="generateForSelectedTopic('quiz')" class="py-2 bg-theme-soft text-theme border border-theme-soft rounded-xl font-bold text-[11px] flex items-center justify-center gap-1 hover:opacity-90">
+                                        <i class="ph ph-exam text-sm"></i><span>اختبار قصير</span>
+                                    </button>
+                                    <button onclick="generateForSelectedTopic('exit_ticket')" class="py-2 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl font-bold text-[11px] flex items-center justify-center gap-1 hover:bg-emerald-100">
+                                        <i class="ph ph-sign-out text-sm"></i><span>بطاقة خروج</span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -515,6 +528,15 @@
                             <button onclick="extractVerbatimQuestions()" class="py-2.5 btn-theme rounded-xl font-bold text-xs shadow flex items-center justify-center gap-1.5"><i class="ph ph-list-magnifying-glass text-base"></i><span>استخراج حرفي من النص</span></button>
                             <button onclick="openAddQuestionModal()" class="py-2.5 bg-theme-soft text-theme border border-theme-soft rounded-xl font-bold text-xs flex items-center justify-center gap-1.5"><i class="ph ph-plus-circle text-base"></i><span>إضافة سؤال يدوياً</span></button>
                         </div>
+
+                        <!-- Header Templates & Model B -->
+                        <div class="pt-3 border-t border-theme-soft space-y-2 text-xs">
+                            <div class="flex flex-wrap gap-1.5">
+                                <button onclick="saveHeaderTemplate()" class="px-2.5 py-1.5 rounded-lg bg-theme-soft text-theme font-bold border border-theme-soft">حفظ قالب الترويسة</button>
+                                <button onclick="loadHeaderTemplate()" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#1A1114] text-theme font-bold border border-theme-soft">استعادة القالب</button>
+                                <button onclick="generateModelB()" class="mr-auto px-2.5 py-1.5 rounded-lg btn-theme font-bold">توليد نموذج ب</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -531,9 +553,16 @@
                             <button onclick="clearAllWorksheetQuestions()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200" title="حذف جميع الأسئلة"><i class="ph ph-trash text-base"></i> مسح الكل</button>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5">
+                            <button onclick="exportWorksheetWord()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200"><i class="ph ph-file-doc"></i> Word</button>
                             <button onclick="openShareModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-theme-soft text-theme border border-theme-soft"><i class="ph ph-qr-code"></i> مشاركة QR</button>
                             <button onclick="triggerCleanPrint('worksheet')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold btn-theme shadow-sm"><i class="ph ph-printer text-base"></i> طباعة / PDF</button>
                         </div>
+                    </div>
+
+                    <!-- Bloom Specification Summary Bar -->
+                    <div id="bloom-summary-bar" class="bg-white dark-card rounded-2xl border border-theme-soft px-4 py-2.5 text-xs font-bold flex flex-wrap items-center justify-between gap-2 no-print">
+                        <span class="text-theme-deep">جدول المواصفات (بلوم):</span>
+                        <div id="bloom-stats" class="flex flex-wrap gap-2 text-[11px]"></div>
                     </div>
 
                     <div id="worksheet-print-area" class="worksheet-frame bg-white dark-card rounded-2xl shadow-sm p-6 sm:p-8 min-h-[450px]">
@@ -628,17 +657,46 @@
             <div class="bg-white dark-card rounded-2xl border border-theme-soft shadow-sm p-6 text-center space-y-2">
                 <span class="inline-flex items-center gap-1.5 bg-theme-soft text-theme text-xs font-bold px-3 py-1 rounded-full"><i class="ph ph-device-mobile"></i> وضع الطالب التفاعلي</span>
                 <h2 id="student-quiz-title" class="text-xl font-black text-theme-deep">اختبر فهمك للدرس</h2>
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-2 text-xs font-bold no-print">
+                    <button onclick="toggleStudentTimer()" id="btn-student-timer" class="px-3 py-1.5 rounded-xl bg-theme-soft text-theme border border-theme-soft">تشغيل المؤقت</button>
+                    <span id="student-timer-display" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono">45:00</span>
+                </div>
             </div>
             <div id="student-quiz-container" class="space-y-4"></div>
             <div id="student-quiz-actions" class="hidden flex flex-col sm:flex-row items-center justify-between gap-4 bg-white dark-card rounded-2xl border border-theme-soft p-5 shadow-sm">
                 <div id="student-score-display" class="text-lg font-black hidden"></div>
-                <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+                    <button onclick="downloadStudentReport()" id="btn-download-report" class="hidden px-4 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-sm">تنزيل تقرير النتيجة</button>
                     <button onclick="renderStudentQuiz()" class="px-4 py-2.5 rounded-xl bg-theme-soft text-theme font-bold text-sm">إعادة المحاولة</button>
                     <button onclick="gradeStudentQuiz()" class="px-6 py-2.5 rounded-xl btn-theme font-bold text-sm shadow">تصحيح الاختبار</button>
                 </div>
             </div>
         </section>
     </main>
+
+    <!-- PDF Cropper Modal -->
+    <div id="pdf-crop-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white dark-card rounded-2xl shadow-2xl max-w-3xl w-full p-5 border border-theme-soft space-y-4">
+            <div class="flex items-center justify-between border-b border-theme-soft pb-2.5">
+                <h3 class="text-base font-extrabold text-theme-deep">قصّ رسمة أو مسألة من صفحة PDF</h3>
+                <button onclick="toggleModal('pdf-crop-modal', false)" class="text-slate-500 hover:text-slate-800"><i class="ph ph-x text-xl"></i></button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                <label>رقم الصفحة:</label>
+                <input type="number" id="crop-page-num" min="1" value="1" class="w-16 rounded-lg border border-theme-soft px-2 py-1 text-center bg-white dark:bg-[#1A1114]">
+                <button onclick="renderCropPdfPage()" class="px-3 py-1.5 rounded-lg bg-theme-soft text-theme border border-theme-soft">عرض الصفحة</button>
+                <label class="mr-auto">إرفاق بالسؤال رقم:</label>
+                <select id="crop-target-q" class="rounded-lg border border-theme-soft px-2 py-1 bg-white dark:bg-[#1A1114]"></select>
+            </div>
+            <div class="overflow-auto max-h-[60vh] border border-theme-soft rounded-xl bg-slate-100 p-2 flex justify-center">
+                <canvas id="pdf-crop-canvas" class="cursor-crosshair max-w-full"></canvas>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="applyCroppedImageToQuestion()" class="px-4 py-2 rounded-xl btn-theme font-bold text-xs">قصّ وإرفاق بالسؤال</button>
+                <button onclick="toggleModal('pdf-crop-modal', false)" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-xs">إغلاق</button>
+            </div>
+        </div>
+    </div>
 
     <!-- ==================== JAVASCRIPT ==================== -->
     <script>
@@ -752,37 +810,6 @@
             localStorage.setItem('smart_teacher_dark', isDark ? '1' : '0');
             renderMindMap(false);
         }
-        function applyPresetTheme(name) {
-            const t = PRESET_THEMES[name] || PRESET_THEMES.burgundy;
-            applyThemeVars(t);
-            localStorage.setItem('smart_teacher_color_theme', JSON.stringify(t));
-            showToast('تم تغيير لون المنصة!', 'success');
-        }
-        function applyCustomColor(hex) {
-            const t = {
-                primary: hex,
-                light: mixWhite(hex, 0.2),
-                soft: mixWhite(hex, 0.92),
-                border: mixWhite(hex, 0.72),
-                text: darken(hex, 0.65)
-            };
-            applyThemeVars(t);
-            localStorage.setItem('smart_teacher_color_theme', JSON.stringify(t));
-        }
-        function initThemeAndColors() {
-            if (localStorage.getItem('smart_teacher_dark') === '1') {
-                document.documentElement.classList.add('dark');
-            }
-            try {
-                const saved = localStorage.getItem('smart_teacher_color_theme');
-                if (saved) applyThemeVars(JSON.parse(saved));
-            } catch (e) {}
-        }
-        function toggleDarkMode() {
-            const isDark = document.documentElement.classList.toggle('dark');
-            localStorage.setItem('smart_teacher_dark', isDark ? '1' : '0');
-            renderMindMap();
-        }
 
         // ==================== HELPERS ====================
         function showToast(msg, type = 'info') {
@@ -857,9 +884,10 @@
         function formatArabicWithMath(text) {
             const decoded = decodeHtmlEntities(text);
             const placeholders = [];
-            const tokenized = decoded.replace(/([A-Za-z][A-Za-z0-9\+\-\=\/\^\(\)\.\,\<\>\≤\≥\s]{0,22}[A-Za-z0-9\)]|\d+\s*\/\s*\d+)/g, match => {
+            const re = /(?:[(√−-]\s*)*[A-Za-z0-9][A-Za-z0-9\s+\-−×÷*=\/^().,<>≤≥√²³%]*[A-Za-z0-9)²³%]/g;
+            const tokenized = decoded.replace(re, match => {
                 const trimmed = match.trim();
-                if (!trimmed) return match;
+                if (!trimmed || !/[A-Za-z+\-−×÷*=\/^<>≤≥√²³%]/.test(trimmed)) return match;
                 const token = `@@MATH_${placeholders.length}@@`;
                 placeholders.push(`<span dir="ltr" class="math-token">${escapeHtml(trimmed)}</span>`);
                 return token;
@@ -936,6 +964,80 @@
                 }
             }
         }
+
+        function updateWordCount() {
+            const txt = (document.getElementById('lesson-text')?.value || '').trim();
+            const words = txt ? txt.split(/\s+/).length : 0;
+            const badge = document.getElementById('word-count-badge');
+            if (badge) badge.textContent = `${words} كلمة`;
+        }
+        function checkPdfWarning() {
+            if (!currentPDF) return;
+            const s = parseInt(document.getElementById('pdf-start-page')?.value, 10) || 1;
+            const e = parseInt(document.getElementById('pdf-end-page')?.value, 10) || s;
+            const warn = document.getElementById('pdf-warning-alert');
+            if (warn) warn.classList.toggle('hidden', (e - s + 1) <= 5);
+        }
+        async function extractPDFPages() {
+            if (!currentPDF) return;
+            const s = parseInt(document.getElementById('pdf-start-page')?.value, 10) || 1;
+            const e = parseInt(document.getElementById('pdf-end-page')?.value, 10) || s;
+            const text = await extractRangeTextFromPDF(s, e);
+            document.getElementById('lesson-text').value = text;
+            updateWordCount();
+            analyzeLesson();
+            showToast(`تم استخراج الصفحات ${s}–${e}.`, 'success');
+        }
+        function clearLessonText() {
+            document.getElementById('lesson-text').value = '';
+            updateWordCount();
+        }
+        function loadDemoLesson() {
+            const demo = [
+                'الوحدة الخامسة: العلاقات في المثلثات',
+                'تشابه المثلثات: تتشابه مثلثان إذا تطابقت زاويتان AA أو تناسبت الأضلاع SSS أو SAS.',
+                'تطابق المثلثات: حالات HL و ASA و AAS.',
+                'أوجد طول الضلع المجهول في مثلث قائم الزاوية ضلعاه 6 و 8؟',
+                'علل: لماذا يُعدّ المثلث الشكل الهندسي الأكثر ثباتاً في المنشآت؟'
+            ].join('\n');
+            document.getElementById('lesson-text').value = demo;
+            updateWordCount();
+            analyzeLesson();
+            showToast('تم تحميل النموذج التجريبي.', 'success');
+        }
+        function extractTopicsList() {
+            const raw = (document.getElementById('lesson-text')?.value || '').trim();
+            const lines = raw.split(/\r?\n+/).map(cleanPdfArabicText).filter(l => l.length > 4 && l.length < 90 && !isPageMarker(l));
+            extractedTopics = Array.from(new Set(lines.map(l => l.split(':')[0].trim()))).slice(0, 12);
+            const box = document.getElementById('exam-topics-list');
+            if (!box) return;
+            if (!extractedTopics.length) {
+                box.innerHTML = '<p class="text-slate-500 text-center py-2">لا توجد مواضيع مستخرجة بعد.</p>';
+                return;
+            }
+            box.innerHTML = extractedTopics.map((t, i) => `
+                <label class="flex items-center gap-2 p-1.5 rounded-lg bg-theme-soft/50 cursor-pointer">
+                    <input type="checkbox" class="exam-topic-cb accent-[var(--primary)]" value="${escapeHtml(t)}" checked>
+                    <span class="truncate font-semibold">${i + 1}. ${escapeHtml(t)}</span>
+                </label>
+            `).join('');
+        }
+        function analyzeLesson() {
+            const raw = (document.getElementById('lesson-text')?.value || '').trim();
+            if (!raw) return showToast('أدخل نص الدرس أولاً.', 'warning');
+            extractTopicsList();
+            const lines = raw.split(/\r?\n+/).map(cleanPdfArabicText).filter(l => l.length > 6 && !isPageMarker(l));
+            const ideas = lines.slice(0, 5);
+            const concepts = lines.filter(l => l.includes(':')).map(l => l.split(':')[0].trim()).slice(0, 6);
+            document.getElementById('analysis-placeholder').classList.add('hidden');
+            document.getElementById('analysis-container').classList.remove('hidden');
+            document.getElementById('analysis-topics-count').textContent = `${extractedTopics.length} موضوع`;
+            document.getElementById('analysis-content').innerHTML = `
+                <div class="space-y-2"><h4 class="font-extrabold text-theme-deep">الأفكار الرئيسية:</h4><ul class="list-disc pr-5 space-y-1 text-xs">${ideas.map(i => `<li>${formatArabicWithMath(i)}</li>`).join('')}</ul></div>
+                <div class="space-y-2"><h4 class="font-extrabold text-theme-deep">المفاهيم والمصطلحات:</h4><div class="flex flex-wrap gap-1.5">${(concepts.length ? concepts : extractedTopics.slice(0, 5)).map(c => `<span class="px-2.5 py-1 rounded-full bg-theme-soft text-theme text-xs font-bold">${escapeHtml(c)}</span>`).join('')}</div></div>
+            `;
+        }
+
         // ==================== BOOK INDEX (TOC) & TOPIC WORKSHEETS ====================
         function toggleTocEditor() {
             const box = document.getElementById('toc-editor-box');
@@ -977,8 +1079,12 @@
             for (const item of items) {
                 const title = cleanPdfArabicText(item.title || '');
                 let pageNum = null;
-                if (typeof item.dest === 'string' && currentPDF?.getDestination) {
-                    // handled below in async wrapper if needed
+                if (typeof item.dest === 'string') {
+                    if (title && !isPageMarker(title)) {
+                        acc.push({ title, destName: item.dest, source: 'outline' });
+                    }
+                    if (Array.isArray(item.items)) flattenPdfOutline(item.items, pdfNumPages, acc);
+                    continue;
                 } else if (Array.isArray(item.dest) && currentPDF?.getPageIndex) {
                     acc.push({ title, destRef: item.dest[0], source: 'outline' });
                     if (Array.isArray(item.items)) flattenPdfOutline(item.items, pdfNumPages, acc);
@@ -1006,9 +1112,16 @@
                         for (let i = 0; i < rawOutline.length; i++) {
                             const node = rawOutline[i];
                             let startPage = node.startPage || 1;
-                            if (node.destRef && typeof currentPDF.getPageIndex === 'function') {
+                            let destRef = node.destRef || null;
+                            if (!destRef && node.destName && typeof currentPDF.getDestination === 'function') {
                                 try {
-                                    const idx = await currentPDF.getPageIndex(node.destRef);
+                                    const resolved = await currentPDF.getDestination(node.destName);
+                                    if (Array.isArray(resolved)) destRef = resolved[0];
+                                } catch (e) {}
+                            }
+                            if (destRef && typeof currentPDF.getPageIndex === 'function') {
+                                try {
+                                    const idx = await currentPDF.getPageIndex(destRef);
                                     startPage = idx + 1;
                                 } catch (e) {}
                             }
@@ -1094,28 +1207,163 @@
 
             list.innerHTML = bookIndex.map((e, idx) => `
                 <div class="flex items-center justify-between gap-2 p-2 rounded-xl border border-theme-soft bg-theme-soft/40">
-                    <button onclick="previewBookIndexTopic(${idx})" class="text-right flex-1 truncate font-bold hover:text-theme" title="معاينة صفحات الموضوع">
+                    <button onclick="previewBookIndexTopic(${idx})" class="text-right flex-1 truncate font-bold hover:text-theme" title="معاينة صفحات الدرس">
                         ${escapeHtml(e.title)}
                     </button>
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white dark:bg-[#1A1114] text-theme border border-theme-soft shrink-0">ص ${e.startPage}–${e.endPage}</span>
-                    <button onclick="generateWorksheetForTopicIndex(${idx})" class="text-[11px] font-bold btn-theme px-2 py-1 rounded-lg shrink-0">ورقة عمل</button>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="generateWorksheetForTopicIndex(${idx}, 'worksheet')" class="text-[10px] font-bold btn-theme px-1.5 py-1 rounded-lg" title="ورقة عمل">ورقة</button>
+                        <button onclick="generateWorksheetForTopicIndex(${idx}, 'quiz')" class="text-[10px] font-bold bg-theme-soft text-theme border border-theme-soft px-1.5 py-1 rounded-lg" title="اختبار قصير">اختبار</button>
+                        <button onclick="generateWorksheetForTopicIndex(${idx}, 'exit_ticket')" class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-1 rounded-lg" title="بطاقة خروج">خروج</button>
+                    </div>
                 </div>
             `).join('');
+        }
+        function generateForSelectedTopic(mode = 'worksheet') {
+            const select = document.getElementById('toc-topic-select');
+            const idx = parseInt(select?.value, 10);
+            if (Number.isNaN(idx) || !bookIndex[idx]) {
+                return showToast('اختر درساً أو موضوعاً من الفهرس أولاً.', 'warning');
+            }
+            generateWorksheetForTopicIndex(idx, mode);
+        }
+
+        function generateWorksheetForSelectedTopic() {
+            generateForSelectedTopic('worksheet');
+        }
+
+        async function generateWorksheetForTopicIndex(idx, mode = 'worksheet') {
+            const entry = bookIndex[idx];
+            if (!entry) return;
+
+            let topicText = '';
+            if (currentPDF) {
+                topicText = await extractRangeTextFromPDF(entry.startPage, entry.endPage);
+            }
+            if (!topicText) {
+                const raw = document.getElementById('lesson-text').value.trim();
+                if (!raw) return showToast('ارفع الكتاب أو الصق نص الدرس أولاً.', 'warning');
+                const matchingLines = raw.split(/\r?\n+/).filter(l => l.includes(entry.title.split(':')[0].trim()));
+                topicText = matchingLines.length ? matchingLines.join('\n') : raw;
+            }
+
+            document.getElementById('lesson-text').value = topicText;
+            updateWordCount();
+
+            const modeMeta = {
+                worksheet: { prefix: 'ورقة عمل', time: '45 دقيقة', maxQ: 8, totalMarks: null },
+                quiz: { prefix: 'اختبار قصير', time: '15 دقيقة', maxQ: 5, totalMarks: 10 },
+                exit_ticket: { prefix: 'بطاقة خروج', time: '5 دقائق', maxQ: 2, totalMarks: 5 }
+            }[mode] || { prefix: 'ورقة عمل', time: '45 دقيقة', maxQ: 8, totalMarks: null };
+
+            const examNameInput = document.getElementById('exam-name');
+            if (examNameInput) {
+                examNameInput.value = `${modeMeta.prefix}: ${entry.title}`;
+            }
+            const examTimeInput = document.getElementById('exam-time');
+            if (examTimeInput) {
+                examTimeInput.value = modeMeta.time;
+            }
+            syncExamHeader();
+
+            // Replace current questions with focused questions for the selected lesson & mode
+            currentWorksheet.questions = [];
+            const lines = topicText.split(/\r?\n+/).map(cleanPdfArabicText).filter(l => l.length > 5 && !isPageMarker(l));
+            const maxLimit = modeMeta.maxQ;
+
+            const questionStartRegex = /^(\(?\d+[\-\.\)\s]+|أوجد|أجد|احسب|أمثل|برهن|اختر|أختار|صل|ما قيمة|وضح|قارن|حدد|علل|فسر|اذكر|أكمل|ضع دائرة|أحل|أكتب|أصف|أثبت)/;
+            const solutionStepRegex = /^(بتعويض|بالتبسيط|بالتحليل|أعوض|ألاحظ|إذن|ومنها|ومنه|الخطوة|أختار نقطة|أظلل منطقة|أتحقق|التحقق)/;
+
+            const extracted = lines
+                .filter(l => !solutionStepRegex.test(l) && (questionStartRegex.test(l) || l.endsWith('؟') || l.endsWith('?')))
+                .map(l => decodeHtmlEntities(l).replace(/^(\d+[\-\.\)]|\(?\d+\)?)\s+/, '').trim())
+                .filter(l => l.length >= 10 && l.length <= 360)
+                .slice(0, maxLimit);
+
+            if (mode === 'exit_ticket') {
+                const concept = lines.find(l => l.length >= 15 && l.length <= 140) || entry.title;
+                currentWorksheet.questions = [
+                    {
+                        type: 'إنشائي/مقالي',
+                        text: extracted[0] || `اكتب أهم فكرة أو قاعدة تعلمتها اليوم من درس «${entry.title}».`,
+                        options: [],
+                        correctAnswer: '',
+                        marks: 3,
+                        bloom: 'فهم'
+                    },
+                    {
+                        type: 'إنشائي/مقالي',
+                        text: extracted[1] || `اذكر سؤالاً واحداً أو مثالاً ما زال يحتاج إلى توضيح في درس «${entry.title}» (تأمل سريع).`,
+                        options: [],
+                        correctAnswer: '',
+                        marks: 2,
+                        bloom: 'تقييم' in {} ? 'تقييم' : 'تحليل'
+                    }
+                ];
+            } else if (extracted.length) {
+                currentWorksheet.questions = extracted.map(text => ({
+                    type: 'إنشائي/مقالي',
+                    text,
+                    options: [],
+                    correctAnswer: '',
+                    marks: 2,
+                    bloom: mode === 'quiz' ? 'تطبيق' : 'فهم'
+                }));
+            } else {
+                const concepts = lines.filter(l => l.length >= 15 && l.length <= 160).slice(0, 3);
+                currentWorksheet.questions = [
+                    {
+                        type: 'إنشائي/مقالي',
+                        text: `لخّص الفكرة الرئيسة لدرس «${entry.title}» من واقع الكتاب.`,
+                        options: [],
+                        correctAnswer: concepts[0] || '',
+                        marks: 3,
+                        bloom: 'فهم'
+                    },
+                    {
+                        type: 'أكمل الفراغ',
+                        text: `اذكر أهم مفهومين أو قاعدتين وردتا في درس «${entry.title}»: 1- ........... 2- ...........`,
+                        options: [],
+                        correctAnswer: concepts[1] || '',
+                        marks: 3,
+                        bloom: 'تذكر'
+                    },
+                    {
+                        type: 'صح وخطأ',
+                        text: `يرتبط درس «${entry.title}» (صفحات ${entry.startPage}–${entry.endPage}) بتطبيقات عملية في الحياة.`,
+                        options: ['صح', 'خطأ'],
+                        correctAnswer: '',
+                        marks: 2,
+                        bloom: 'تطبيق'
+                    }
+                ];
+            }
+
+            if (modeMeta.totalMarks && currentWorksheet.questions.length) {
+                distributeMarksEvenly(modeMeta.totalMarks);
+            } else {
+                renderWorksheet();
+            }
+            switchTab('exam');
+            showToast(`تم تجهيز ${modeMeta.prefix} لدرس: ${entry.title}`, 'success');
         }
 
         async function extractRangeTextFromPDF(startPage, endPage) {
             if (!currentPDF) return '';
-            const s = Math.max(1, Math.min(currentPDF.numPages, startPage || 1));
-            const e = Math.max(s, Math.min(currentPDF.numPages, endPage || s));
+            const s = Math.max(1, parseInt(startPage, 10) || 1);
+            const e = Math.min(currentPDF.numPages, Math.max(s, parseInt(endPage, 10) || s));
             let text = '';
-            for (let i = s; i <= e; i++) {
-                const p = await currentPDF.getPage(i);
-                const c = await p.getTextContent();
+            for (let p = s; p <= e; p++) {
+                const page = await currentPDF.getPage(p);
+                const content = await page.getTextContent();
                 const pageLines = [];
                 let lineBuf = '';
-                for (const it of c.items) {
+                for (const it of content.items) {
                     lineBuf += (lineBuf ? ' ' : '') + it.str;
-                    if (it.hasEOL) { pageLines.push(lineBuf); lineBuf = ''; }
+                    if (it.hasEOL) {
+                        pageLines.push(lineBuf);
+                        lineBuf = '';
+                    }
                 }
                 if (lineBuf) pageLines.push(lineBuf);
                 text += `\n${pageLines.join('\n')}\n`;
@@ -1139,95 +1387,6 @@
                 }
             }
             showToast(`الموضوع: ${entry.title} (صفحات ${entry.startPage}–${entry.endPage})`, 'info');
-        }
-
-        function generateWorksheetForSelectedTopic() {
-            const select = document.getElementById('toc-topic-select');
-            const idx = parseInt(select?.value, 10);
-            if (Number.isNaN(idx) || !bookIndex[idx]) {
-                return showToast('اختر موضوعاً من الفهرس أولاً.', 'warning');
-            }
-            generateWorksheetForTopicIndex(idx);
-        }
-
-        async function generateWorksheetForTopicIndex(idx) {
-            const entry = bookIndex[idx];
-            if (!entry) return;
-
-            let topicText = '';
-            if (currentPDF) {
-                topicText = await extractRangeTextFromPDF(entry.startPage, entry.endPage);
-            }
-            if (!topicText) {
-                const raw = document.getElementById('lesson-text').value.trim();
-                if (!raw) return showToast('ارفع الكتاب أو الصق نص الدرس أولاً.', 'warning');
-                const matchingLines = raw.split(/\r?\n+/).filter(l => l.includes(entry.title.split(':')[0].trim()));
-                topicText = matchingLines.length ? matchingLines.join('\n') : raw;
-            }
-
-            document.getElementById('lesson-text').value = topicText;
-            updateWordCount();
-
-            // Update worksheet header for this specific topic worksheet
-            const examNameInput = document.getElementById('exam-name');
-            if (examNameInput) {
-                examNameInput.value = `ورقة عمل: ${entry.title}`;
-                syncExamHeader();
-            }
-
-            // Replace current questions with focused questions for the selected topic
-            currentWorksheet.questions = [];
-            const lines = topicText.split(/\r?\n+/).map(cleanPdfArabicText).filter(l => l.length > 5 && !isPageMarker(l));
-            const maxLimit = Math.min(8, parseInt(document.getElementById('max-questions-limit')?.value) || 8);
-
-            const questionStartRegex = /^(\(?\d+[\-\.\)\s]+|أوجد|أجد|احسب|أمثل|برهن|اختر|أختار|صل|ما قيمة|وضح|قارن|حدد|علل|فسر|اذكر|أكمل|ضع دائرة|أحل|أكتب|أصف|أثبت)/;
-            const solutionStepRegex = /^(بتعويض|بالتبسيط|بالتحليل|أعوض|ألاحظ|إذن|ومنها|ومنه|الخطوة|أختار نقطة|أظلل منطقة|أتحقق|التحقق)/;
-
-            const extracted = lines
-                .filter(l => !solutionStepRegex.test(l) && (questionStartRegex.test(l) || l.endsWith('؟') || l.endsWith('?')))
-                .map(l => decodeHtmlEntities(l).replace(/^(\d+[\-\.\)]|\(?\d+\)?)\s+/, '').trim())
-                .filter(l => l.length >= 10 && l.length <= 360)
-                .slice(0, maxLimit);
-
-            if (extracted.length) {
-                currentWorksheet.questions = extracted.map(text => ({
-                    type: 'إنشائي/مقالي',
-                    text,
-                    options: [],
-                    correctAnswer: 'يُراجع حسب صفحات الدرس',
-                    marks: 2
-                }));
-            } else {
-                // Build guided worksheet prompts from the topic's concepts/lines
-                const concepts = lines.filter(l => l.length >= 15 && l.length <= 160).slice(0, 3);
-                currentWorksheet.questions = [
-                    {
-                        type: 'إنشائي/مقالي',
-                        text: `لخّص الفكرة الرئيسة لموضوع «${entry.title}» من واقع الكتاب.`,
-                        options: [],
-                        correctAnswer: concepts[0] || 'يُراجع حسب الكتاب',
-                        marks: 3
-                    },
-                    {
-                        type: 'أكمل الفراغ',
-                        text: `اذكر أهم مفهومين أو قاعدتين وردتا في موضوع «${entry.title}»: 1- ........... 2- ...........`,
-                        options: [],
-                        correctAnswer: concepts[1] || 'يُراجع حسب الكتاب',
-                        marks: 3
-                    },
-                    {
-                        type: 'صح وخطأ',
-                        text: `يرتبط موضوع «${entry.title}» (صفحات ${entry.startPage}–${entry.endPage}) بتطبيقات عملية في الحياة.`,
-                        options: ['صح', 'خطأ'],
-                        correctAnswer: 'صح',
-                        marks: 2
-                    }
-                ];
-            }
-
-            renderWorksheet();
-            switchTab('exam');
-            showToast(`تم تجهيز ورقة عمل لموضوع: ${entry.title}`, 'success');
         }
 
         // ==================== SMART QUESTION EXTRACTOR (FIXED) ====================
@@ -1313,7 +1472,7 @@
                     type: isTF ? 'صح وخطأ' : (qTypeChoice === 'مختلط' ? 'إنشائي/مقالي' : qTypeChoice),
                     text: cleanQ,
                     options: isTF ? ['صح', 'خطأ'] : [],
-                    correctAnswer: isTF ? 'صح' : 'يُراجع حسب النص',
+                    correctAnswer: '',
                     marks: 2
                 };
             });
@@ -1343,10 +1502,14 @@
         function distributeMarksEvenly(total) {
             const count = currentWorksheet.questions.length;
             if (!count) return showToast('أضف أسئلة أولاً لتوزيع الدرجات.', 'warning');
-            const perQ = Math.round((total / count) * 2) / 2;
-            currentWorksheet.questions.forEach(q => q.marks = perQ);
+            const units = total * 2;
+            const base = Math.floor(units / count);
+            const extra = units % count;
+            currentWorksheet.questions.forEach((q, i) => {
+                q.marks = (base + (i < extra ? 1 : 0)) / 2;
+            });
             renderWorksheet();
-            showToast(`تم توزيع ${total} علامة بالتساوي (${perQ} لكل سؤال).`, 'success');
+            showToast(`تم توزيع ${total} علامة بدقة على ${count} أسئلة.`, 'success');
         }
 
         function openAddQuestionModal() {
@@ -1367,7 +1530,12 @@
             let options = [];
             if (type === 'ضع دائرة') options = document.getElementById('mq-options').value.split('\n').map(o => o.trim()).filter(Boolean);
             else if (type === 'صح وخطأ') options = ['صح', 'خطأ'];
-            const correctAnswer = document.getElementById('mq-answer').value.trim() || (options[0] || '');
+            let correctAnswer = document.getElementById('mq-answer').value.trim();
+            const i = ['أ', 'ب', 'ج', 'د'].indexOf(correctAnswer);
+            if (type === 'ضع دائرة' && i > -1 && options[i]) correctAnswer = options[i];
+            if (options.length && !options.includes(correctAnswer)) {
+                return showToast('الإجابة يجب أن تطابق أحد الخيارات.', 'warning');
+            }
             currentWorksheet.questions.push({ type, text, options, correctAnswer, marks });
             renderWorksheet();
             toggleModal('add-q-modal', false);
@@ -1453,6 +1621,9 @@
                             <p class="question-text text-sm font-bold">${formatArabicWithMath(q.text)}</p>
                         </div>
                         <div class="flex items-center gap-1 shrink-0 no-print">
+                            <select onchange="currentWorksheet.questions[${idx}].bloom=this.value;renderBloomSummary();" class="text-[10px] font-bold rounded-lg border border-theme-soft bg-theme-soft text-theme px-1.5 py-1 outline-none" title="مستوى بلوم">
+                                ${['تذكر', 'فهم', 'تطبيق', 'تحليل'].map(b => `<option value="${b}" ${(q.bloom || 'فهم') === b ? 'selected' : ''}>${b}</option>`).join('')}
+                            </select>
                             <button onclick="editQuestionText(${idx})" class="p-1 rounded-lg bg-theme-soft text-theme" title="تعديل النص"><i class="ph ph-pencil-simple text-sm"></i></button>
                             ${idx < qs.length - 1 ? `<button onclick="mergeWithNextQuestion(${idx})" class="p-1 rounded-lg bg-theme-soft text-theme" title="دمج مع السؤال التالي"><i class="ph ph-arrows-in-line-vertical text-sm"></i></button>` : ''}
                             <button onclick="splitQuestion(${idx})" class="p-1 rounded-lg bg-theme-soft text-theme" title="تقسيم السؤال إلى سؤالين"><i class="ph ph-scissors text-sm"></i></button>
@@ -1469,6 +1640,149 @@
                     <div class="answer-box ${showAnswers ? '' : 'hidden'} mt-3 pr-8 border-t border-emerald-200 bg-emerald-50/70 rounded-lg p-2 text-xs"><p class="font-bold text-emerald-800">✔ الإجابة النموذجية: ${escapeHtml(q.correctAnswer)}</p></div>
                 </div>`).join('');
             recalcTotalMarks();
+            renderBloomSummary();
+        }
+        function renderBloomSummary() {
+            const box = document.getElementById('bloom-stats');
+            if (!box) return;
+            const qs = currentWorksheet.questions;
+            if (!qs.length) { box.innerHTML = '<span class="text-slate-400">لا توجد أسئلة</span>'; return; }
+            const counts = { 'تذكر': 0, 'فهم': 0, 'تطبيق': 0, 'تحليل': 0 };
+            qs.forEach(q => { const k = q.bloom || 'فهم'; counts[k] = (counts[k] || 0) + 1; });
+            box.innerHTML = Object.entries(counts).map(([k, v]) => {
+                const pct = Math.round((v / qs.length) * 100);
+                return `<span class="px-2 py-0.5 rounded-full bg-theme-soft text-theme border border-theme-soft">${k}: ${v} (${pct}%)</span>`;
+            }).join('');
+        }
+
+        // ==================== TEMPLATES, MODEL B & WORD EXPORT ====================
+        function saveHeaderTemplate() {
+            const tpl = {
+                school: document.getElementById('exam-school').value,
+                teacher: document.getElementById('exam-teacher').value,
+                grade: document.getElementById('exam-grade').value,
+                time: document.getElementById('exam-time').value
+            };
+            localStorage.setItem('smart_teacher_header_tpl', JSON.stringify(tpl));
+            showToast('تم حفظ قالب الترويسة.', 'success');
+        }
+        function loadHeaderTemplate() {
+            try {
+                const tpl = JSON.parse(localStorage.getItem('smart_teacher_header_tpl') || 'null');
+                if (!tpl) return showToast('لا يوجد قالب محفوظ.', 'info');
+                document.getElementById('exam-school').value = tpl.school || '';
+                document.getElementById('exam-teacher').value = tpl.teacher || '';
+                document.getElementById('exam-grade').value = tpl.grade || '';
+                document.getElementById('exam-time').value = tpl.time || '';
+                syncExamHeader();
+                showToast('تمت استعادة قالب الترويسة.', 'success');
+            } catch (e) {}
+        }
+        function generateModelB() {
+            if (currentWorksheet.questions.length < 2) return showToast('أضف سؤالين على الأقل لتوليد نموذج ب.', 'warning');
+            const shuffled = [...currentWorksheet.questions].sort(() => Math.random() - 0.5).map(q => ({
+                ...q,
+                options: Array.isArray(q.options) && q.options.length > 1 ? [...q.options].sort(() => Math.random() - 0.5) : q.options
+            }));
+            currentWorksheet.questions = shuffled;
+            document.getElementById('exam-form').value = 'نموذج ب';
+            syncExamHeader();
+            renderWorksheet();
+            showToast('تم توليد نموذج ب بإعادة ترتيب الأسئلة والخيارات.', 'success');
+        }
+        function exportWorksheetWord() {
+            const area = document.getElementById('worksheet-print-area');
+            if (!area) return;
+            const clone = area.cloneNode(true);
+            clone.querySelectorAll('.no-print, .answer-box.hidden, button, select, input').forEach(el => el.remove());
+            const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" dir="rtl"><head><meta charset="utf-8"><title>${escapeHtml(currentWorksheet.title)}</title></head><body>${clone.innerHTML}</body></html>`;
+            downloadFile(html, `${currentWorksheet.title || 'worksheet'}.doc`, 'application/msword');
+            showToast('تم تصدير ورقة العمل بصيغة Word نظيفة بدون إجابات مخفية.', 'success');
+        }
+
+        // ==================== PDF CROPPER ====================
+        let cropStart = null, cropRect = null, cropDragging = false;
+        function openPdfCropperModal() {
+            if (!currentPDF) return showToast('ارفع ملف PDF أولاً لقصّ الرسومات.', 'warning');
+            const sel = document.getElementById('crop-target-q');
+            sel.innerHTML = currentWorksheet.questions.length
+                ? currentWorksheet.questions.map((q, i) => `<option value="${i}">السؤال ${i + 1}</option>`).join('')
+                : '<option value="-1">إضافة كسؤال جديد بالصورة</option>';
+            document.getElementById('crop-page-num').max = currentPDF.numPages;
+            toggleModal('pdf-crop-modal', true);
+            renderCropPdfPage();
+        }
+        async function renderCropPdfPage() {
+            if (!currentPDF) return;
+            const pNum = Math.max(1, Math.min(currentPDF.numPages, parseInt(document.getElementById('crop-page-num').value, 10) || 1));
+            const page = await currentPDF.getPage(pNum);
+            const vp = page.getViewport({ scale: 1.35 });
+            const canvas = document.getElementById('pdf-crop-canvas');
+            canvas.width = vp.width; canvas.height = vp.height;
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+            canvas.dataset.bg = canvas.toDataURL('image/png');
+            cropRect = null;
+            canvas.onmousedown = e => {
+                const r = canvas.getBoundingClientRect();
+                cropStart = { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
+                cropDragging = true;
+            };
+            canvas.onmousemove = e => {
+                if (!cropDragging || !cropStart) return;
+                const r = canvas.getBoundingClientRect();
+                const cx = (e.clientX - r.left) * (canvas.width / r.width);
+                const cy = (e.clientY - r.top) * (canvas.height / r.height);
+                cropRect = { x: Math.min(cropStart.x, cx), y: Math.min(cropStart.y, cy), w: Math.abs(cx - cropStart.x), h: Math.abs(cy - cropStart.y) };
+                const bg = new Image();
+                bg.onload = () => {
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(bg, 0, 0);
+                    ctx.strokeStyle = currentTheme.primary; ctx.lineWidth = 3;
+                    ctx.strokeRect(cropRect.x, cropRect.y, cropRect.w, cropRect.h);
+                };
+                bg.src = canvas.dataset.bg;
+            };
+            canvas.onmouseup = () => { cropDragging = false; };
+        }
+        function applyCroppedImageToQuestion() {
+            const canvas = document.getElementById('pdf-crop-canvas');
+            if (!cropRect || cropRect.w < 10 || cropRect.h < 10) return showToast('اسحب لتحديد منطقة القص أولاً.', 'warning');
+            const out = document.createElement('canvas');
+            out.width = cropRect.w; out.height = cropRect.h;
+            const bg = new Image();
+            bg.onload = () => {
+                out.getContext('2d').drawImage(bg, cropRect.x, cropRect.y, cropRect.w, cropRect.h, 0, 0, cropRect.w, cropRect.h);
+                const dataUrl = out.toDataURL('image/png');
+                const idx = parseInt(document.getElementById('crop-target-q').value, 10);
+                if (idx >= 0 && currentWorksheet.questions[idx]) {
+                    currentWorksheet.questions[idx].imageDataUrl = dataUrl;
+                } else {
+                    currentWorksheet.questions.push({ type: 'إنشائي/مقالي', text: 'أجب عن المسألة المرفقة في الشكل:', options: [], correctAnswer: 'يُراجع حسب الشكل', marks: 3, imageDataUrl: dataUrl });
+                }
+                renderWorksheet();
+                toggleModal('pdf-crop-modal', false);
+                switchTab('exam');
+                showToast('تم إرفاق الرسمة المقصوصة!', 'success');
+            };
+            bg.src = canvas.dataset.bg;
+        }
+
+        // ==================== STUDENT TIMER & REPORT ====================
+        let studentTimerInterval = null, studentSecondsLeft = 45 * 60, lastStudentReport = null;
+        function toggleStudentTimer() {
+            const btn = document.getElementById('btn-student-timer');
+            if (studentTimerInterval) {
+                clearInterval(studentTimerInterval); studentTimerInterval = null;
+                btn.textContent = 'استئناف المؤقت'; return;
+            }
+            btn.textContent = 'إيقاف المؤقت';
+            studentTimerInterval = setInterval(() => {
+                if (studentSecondsLeft <= 0) { clearInterval(studentTimerInterval); gradeStudentQuiz(); return; }
+                studentSecondsLeft--;
+                const m = String(Math.floor(studentSecondsLeft / 60)).padStart(2, '0');
+                const s = String(studentSecondsLeft % 60).padStart(2, '0');
+                document.getElementById('student-timer-display').textContent = `${m}:${s}`;
+            }, 1000);
         }
         function deleteQuestion(idx) { currentWorksheet.questions.splice(idx, 1); renderWorksheet(); }
         function updateQuestionMark(idx, val) {
@@ -1632,132 +1946,211 @@
             }
         }
         function saveBank(bank) {
-            localStorage.setItem('smart_teacher_qbank_v2', JSON.stringify(bank));
+            try {
+                localStorage.setItem('smart_teacher_qbank_v2', JSON.stringify(bank));
+            } catch (e) {
+                showToast('مساحة التخزين ممتلئة؛ احذف بعض الأسئلة التي تحتوي على صور كبيرة.', 'error');
+            }
+        }
+        function renderBank() {
+            const bank = getBank();
+            const badge = document.getElementById('bank-count-badge');
+            if (badge) badge.textContent = bank.length;
+            const list = document.getElementById('bank-list');
+            if (!list) return;
+            const q = (document.getElementById('bank-search')?.value || '').trim().toLowerCase();
+            const filtered = q ? bank.filter(item => (item.text || '').toLowerCase().includes(q)) : bank;
+            if (!filtered.length) {
+                list.innerHTML = '<div class="col-span-full text-center py-12 text-slate-400 text-sm font-bold">بنك الأسئلة فارغ حالياً.</div>';
+                return;
+            }
+            list.innerHTML = filtered.map(item => {
+                const encId = encodeURIComponent(item._id);
+                return `
+                    <div class="bg-white dark-card rounded-2xl border border-theme-soft p-4 space-y-2.5 flex flex-col justify-between">
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between text-[11px] font-bold">
+                                <span class="px-2 py-0.5 rounded-full bg-theme-soft text-theme">${escapeHtml(item.type || 'سؤال')}</span>
+                                <span>${escapeHtml(String(item.marks ?? 2))} د</span>
+                            </div>
+                            <p class="question-text text-xs font-bold">${formatArabicWithMath(item.text || '')}</p>
+                        </div>
+                        <div class="flex items-center gap-2 pt-2 border-t border-theme-soft">
+                            <button data-bank-id="${encId}" onclick="addBankItemToExam(decodeURIComponent(this.dataset.bankId))" class="flex-1 py-1.5 rounded-lg btn-theme text-xs font-bold">إضافة للاختبار</button>
+                            <button data-bank-id="${encId}" onclick="deleteBankItem(decodeURIComponent(this.dataset.bankId))" class="p-1.5 rounded-lg bg-rose-50 text-rose-600"><i class="ph ph-trash"></i></button>
+                        </div>
+                    </div>`;
+            }).join('');
         }
         function saveCurrentQuestionsToBank() {
-            if (!currentWorksheet.questions.length) return showToast('لا توجد أسئلة لحفظها.', 'warning');
+            if (!currentWorksheet.questions.length) return showToast('لا توجد أسئلة لحفظها في البنك.', 'warning');
             const bank = getBank();
-            const stamp = Date.now();
             const added = currentWorksheet.questions.map((q, i) => ({
                 ...q,
-                _id: `q_${stamp}_${i}`,
-                savedAt: new Date().toLocaleDateString('ar-JO')
+                _id: `q_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`
             }));
             saveBank([...added, ...bank]);
             renderBank();
-            showToast(`تم حفظ ${added.length} سؤالاً في البنك!`, 'success');
-        }
-        function renderBank() {
-            const q = (document.getElementById('bank-search')?.value || '').trim().toLowerCase();
-            const all = getBank();
-            document.getElementById('bank-count-badge').textContent = all.length;
-            const filtered = all.filter(item => !q || (item.text || '').toLowerCase().includes(q));
-            const list = document.getElementById('bank-list');
-            if (!filtered.length) {
-                list.innerHTML = `<div class="col-span-full bg-white dark-card rounded-2xl border border-theme-soft p-10 text-center font-bold text-slate-500">لا توجد أسئلة مطابقة.</div>`;
-                return;
-            }
-            list.innerHTML = filtered.map((item) => `
-                <div class="bg-white dark-card rounded-2xl border border-theme-soft p-4 flex flex-col justify-between gap-3">
-                    <div>
-                        <span class="text-[10px] font-bold bg-theme-soft text-theme px-2 py-0.5 rounded-full">${escapeHtml(item.type || 'سؤال')} • ${item.marks || 2} علامة</span>
-                        <p class="question-text text-xs font-bold mt-2">${formatArabicWithMath(item.text)}</p>
-                    </div>
-                    <div class="flex gap-2">
-                        <button data-bank-id="${encodeURIComponent(item._id)}" onclick="addBankItemToExam(decodeURIComponent(this.dataset.bankId))" class="flex-1 py-1.5 btn-theme rounded-xl text-xs font-bold">إضافة للاختبار</button>
-                        <button data-bank-id="${encodeURIComponent(item._id)}" onclick="deleteBankItem(decodeURIComponent(this.dataset.bankId))" class="px-2.5 py-1.5 bg-rose-50 text-rose-600 rounded-xl text-xs"><i class="ph ph-trash"></i></button>
-                    </div>
-                </div>`).join('');
+            showToast(`تم حفظ ${added.length} أسئلة في البنك.`, 'success');
         }
         function addBankItemToExam(id) {
             const item = getBank().find(b => b._id === id);
             if (!item) return;
-            const { _id, savedAt, ...cleanQ } = item;
-            currentWorksheet.questions.push({ ...cleanQ });
+            const copy = { ...item };
+            delete copy._id;
+            currentWorksheet.questions.push(copy);
             renderWorksheet();
-            showToast('تمت الإضافة للاختبار!', 'success');
+            showToast('تمت إضافة السؤال إلى الاختبار.', 'success');
         }
         function deleteBankItem(id) {
             const bank = getBank().filter(b => b._id !== id);
             saveBank(bank);
             renderBank();
         }
-        function clearAllBank() { localStorage.removeItem('smart_teacher_qbank_v2'); renderBank(); }
-        function exportBankBackup() { downloadFile(JSON.stringify(getBank(), null, 2), 'question-bank.json', 'application/json'); }
-        function importBankBackup(e) {
-            const f = e.target.files[0]; if (!f) return;
-            const r = new FileReader();
-            r.onload = ev => {
-                try {
-                    const arr = JSON.parse(ev.target.result);
-                    if (Array.isArray(arr)) { saveBank(arr); renderBank(); showToast('تم استيراد البنك!', 'success'); }
-                } catch (err) { showToast('ملف غير صالح.', 'error'); }
-            };
-            r.readAsText(f);
+        function clearAllBank() {
+            saveBank([]);
+            renderBank();
+            showToast('تم مسح بنك الأسئلة.', 'info');
         }
-        function downloadFile(content, name, mime) {
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([content], { type: mime }));
-            a.download = name; a.click();
+        function exportBankBackup() {
+            downloadFile(JSON.stringify(getBank(), null, 2), 'question-bank.json', 'application/json;charset=utf-8');
+        }
+        function importBankBackup(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    if (!Array.isArray(parsed)) throw new Error('invalid');
+                    const sanitized = parsed.map((q, i) => ({
+                        _id: `imp_${Date.now()}_${i}`,
+                        type: typeof q.type === 'string' ? q.type : 'إنشائي/مقالي',
+                        text: typeof q.text === 'string' ? q.text : '',
+                        options: Array.isArray(q.options) ? q.options.map(String) : [],
+                        correctAnswer: typeof q.correctAnswer === 'string' ? q.correctAnswer : '',
+                        marks: Math.max(0, parseFloat(q.marks) || 2),
+                        imageDataUrl: (typeof q.imageDataUrl === 'string' && q.imageDataUrl.startsWith('data:image/')) ? q.imageDataUrl : undefined
+                    })).filter(q => q.text.trim());
+                    saveBank([...sanitized, ...getBank()]);
+                    renderBank();
+                    showToast(`تم استيراد ${sanitized.length} سؤالاً.`, 'success');
+                } catch (e) {
+                    showToast('ملف JSON غير صالح.', 'error');
+                }
+            };
+            reader.readAsText(file);
         }
 
-        // ==================== SHARE & STUDENT MODE ====================
-        function encodeQuizData(obj) { return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
-        function decodeQuizData(str) { return JSON.parse(decodeURIComponent(escape(atob(str)))); }
+        // ==================== SHARE (URL + QR) & DOWNLOAD ====================
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType || 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
         function openShareModal() {
             const qs = currentWorksheet.questions.filter(q => q.options?.length > 0);
-            if (!qs.length) return showToast('أضف أسئلة «ضع دائرة» أو «صح وخطأ» أولاً.', 'warning');
-            const url = `${window.location.href.split('#')[0]}#quiz=${encodeQuizData({ t: currentWorksheet.title, q: qs.map(x => ({ x: x.text, o: x.options, a: x.correctAnswer, m: x.marks || 1 })) })}`;
-            document.getElementById('share-url-input').value = url;
-            const c = document.getElementById('qrcode-canvas'); c.innerHTML = '';
-            try {
-                if (typeof QRCode !== 'undefined') {
-                    new QRCode(c, { text: url, width: 170, height: 170, colorDark: currentTheme.primary, colorLight: '#ffffff' });
+            if (!qs.length) return showToast('أضف أسئلة اختيار من متعدد أو صح/خطأ للمشاركة.', 'warning');
+            const payload = { title: currentWorksheet.title, questions: qs };
+            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+            const base = window.location.href.split('#')[0];
+            const url = `${base}#quiz=${encoded}`;
+            const input = document.getElementById('share-url-input');
+            if (input) input.value = url;
+            const c = document.getElementById('qrcode-canvas');
+            if (c) {
+                c.innerHTML = '';
+                try {
+                    if (typeof QRCode !== 'undefined') {
+                        new QRCode(c, { text: url, width: 170, height: 170, colorDark: currentTheme.primary, colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L });
+                    }
+                } catch (e) {
+                    c.innerHTML = '<span class="text-xs text-slate-500">تعذّر إنشاء رمز QR</span>';
                 }
-            } catch (e) {
-                c.innerHTML = '<span class="text-xs text-slate-500">تعذّر إنشاء رمز QR</span>';
             }
             toggleModal('share-modal', true);
         }
         function copyShareUrl() {
-            const i = document.getElementById('share-url-input');
-            i.select();
+            const input = document.getElementById('share-url-input');
+            if (!input) return;
+            input.select();
+            input.setSelectionRange(0, 99999);
             try {
                 document.execCommand('copy');
-                showToast('تم نسخ الرابط!', 'success');
+                showToast('تم نسخ رابط الاختبار!', 'success');
             } catch (e) {
-                showToast('انسخ الرابط يدوياً من الحقل.', 'warning');
+                showToast('تعذّر النسخ التلقائي؛ انسخ الرابط يدوياً.', 'warning');
             }
         }
         function checkSharedQuizFromURL() {
             if (!window.location.hash.startsWith('#quiz=')) return;
             try {
-                const d = decodeQuizData(window.location.hash.replace('#quiz=', ''));
-                currentWorksheet = { title: d.t, questions: d.q.map(x => ({ text: x.x, options: x.o, correctAnswer: x.a, marks: x.m || 1 })) };
-                document.getElementById('shared-student-banner').classList.remove('hidden');
-                switchTab('student');
-            } catch (e) {}
+                const encoded = window.location.hash.slice(6);
+                const data = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+                if (data && Array.isArray(data.questions)) {
+                    currentWorksheet.title = data.title || 'اختبار مشارك';
+                    currentWorksheet.questions = data.questions;
+                    document.getElementById('shared-student-banner')?.classList.remove('hidden');
+                    switchTab('student');
+                }
+            } catch (e) {
+                showToast('رابط الاختبار غير صالح أو تالف.', 'warning');
+            }
         }
+
+        // ==================== STUDENT MODE ====================
         function renderStudentQuiz() {
+            if (studentTimerInterval) {
+                clearInterval(studentTimerInterval);
+                studentTimerInterval = null;
+            }
+            studentSecondsLeft = 45 * 60;
+            const timerDisplay = document.getElementById('student-timer-display');
+            if (timerDisplay) timerDisplay.textContent = '45:00';
+            const timerBtn = document.getElementById('btn-student-timer');
+            if (timerBtn) timerBtn.textContent = 'تشغيل المؤقت';
+            document.getElementById('btn-download-report')?.classList.add('hidden');
             const c = document.getElementById('student-quiz-container');
             const a = document.getElementById('student-quiz-actions');
-            document.getElementById('student-score-display').classList.add('hidden');
+            document.getElementById('student-score-display')?.classList.add('hidden');
             const qs = currentWorksheet.questions.filter(q => q.options?.length > 0);
-            if (!qs.length) {
-                c.innerHTML = `<div class="bg-white dark-card p-8 rounded-2xl border border-theme-soft text-center font-bold">لا توجد أسئلة موضوعية (ضع دائرة / صح وخطأ) حالياً.</div>`;
-                a.classList.add('hidden'); return;
-            }
             document.getElementById('student-quiz-title').textContent = currentWorksheet.title;
+            if (!qs.length) {
+                c.innerHTML = '<div class="bg-white dark-card rounded-2xl border border-theme-soft p-8 text-center text-sm font-bold text-slate-500">لا توجد أسئلة تفاعلية (ضع دائرة أو صح/خطأ) حالياً.</div>';
+                a.classList.add('hidden');
+                return;
+            }
+            a.classList.remove('hidden');
             c.innerHTML = qs.map((q, i) => `
                 <div class="bg-white dark-card rounded-2xl border border-theme-soft p-5 space-y-3" data-quiz-idx="${i}">
-                    <p class="font-bold text-sm flex gap-2"><span class="w-6 h-6 rounded-full bg-theme text-white text-xs flex items-center justify-center">${i + 1}</span><span class="question-text">${formatArabicWithMath(q.text)}</span></p>
-                    ${q.imageDataUrl ? `<img src="${q.imageDataUrl}" class="max-h-48 rounded-xl border p-1">` : ''}
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pr-8">${q.options.map((o, oi) => `<label class="flex items-center gap-2 p-2.5 rounded-xl border border-theme-soft cursor-pointer text-sm font-semibold"><input type="radio" name="quiz_q_${i}" value="${oi}" class="accent-[var(--primary)]"><span>${formatArabicWithMath(o)}</span></label>`).join('')}</div>
-                    <div class="quiz-feedback hidden pr-8 text-xs font-bold p-2.5 rounded-xl"></div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-6 h-6 shrink-0 rounded-full bg-theme text-white text-xs font-extrabold flex items-center justify-center mt-0.5">${i + 1}</span>
+                        <p class="question-text text-sm font-bold">${formatArabicWithMath(q.text)}</p>
+                    </div>
+                    ${q.imageDataUrl ? `<img src="${q.imageDataUrl}" class="max-h-52 rounded-xl border border-theme-soft bg-white p-1 mx-auto">` : ''}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pr-8 text-xs font-bold">
+                        ${q.options.map((opt, oi) => `
+                            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-theme-soft bg-theme-soft/30 cursor-pointer hover:border-theme">
+                                <input type="radio" name="quiz_q_${i}" value="${oi}" class="accent-[var(--primary)]">
+                                <span>${formatArabicWithMath(opt)}</span>
+                            </label>`).join('')}
+                    </div>
+                    <div class="quiz-feedback hidden pr-8 p-2 rounded-lg text-xs font-bold"></div>
                 </div>`).join('');
-            a.classList.remove('hidden');
         }
         function gradeStudentQuiz() {
+            if (studentTimerInterval) {
+                clearInterval(studentTimerInterval);
+                studentTimerInterval = null;
+                const timerBtn = document.getElementById('btn-student-timer');
+                if (timerBtn) timerBtn.textContent = 'تشغيل المؤقت';
+            }
             const qs = currentWorksheet.questions.filter(q => q.options?.length > 0);
             let earned = 0, max = 0;
             qs.forEach((q, i) => {
@@ -1774,6 +2167,13 @@
             });
             const el = document.getElementById('student-score-display');
             el.classList.remove('hidden'); el.innerHTML = `النتيجة: ${earned} / ${max}`;
+            lastStudentReport = { title: currentWorksheet.title, earned, max, date: new Date().toLocaleDateString('ar-JO') };
+            document.getElementById('btn-download-report')?.classList.remove('hidden');
+        }
+        function downloadStudentReport() {
+            if (!lastStudentReport) return;
+            const txt = `تقرير نتيجة الطالب\nالاختبار: ${lastStudentReport.title}\nالتاريخ: ${lastStudentReport.date}\nالنتيجة: ${lastStudentReport.earned} / ${lastStudentReport.max}\n`;
+            downloadFile(txt, 'student-report.txt', 'text/plain;charset=utf-8');
         }
     </script>
 </body>
